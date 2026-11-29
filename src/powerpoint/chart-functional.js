@@ -1,0 +1,149 @@
+"use strict";
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+var __generator = (this && this.__generator) || function (thisArg, body) {
+    var _ = { label: 0, sent: function() { if (t[0] & 1) throw t[1]; return t[1]; }, trys: [], ops: [] }, f, y, t, g;
+    return g = { next: verb(0), "throw": verb(1), "return": verb(2) }, typeof Symbol === "function" && (g[Symbol.iterator] = function() { return this; }), g;
+    function verb(n) { return function (v) { return step([n, v]); }; }
+    function step(op) {
+        if (f) throw new TypeError("Generator is already executing.");
+        while (_) try {
+            if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
+            if (y = 0, t) op = [op[0] & 2, t.value];
+            switch (op[0]) {
+                case 0: case 1: t = op; break;
+                case 4: _.label++; return { value: op[1], done: false };
+                case 5: _.label++; y = op[1]; op = [0]; continue;
+                case 7: op = _.ops.pop(); _.trys.pop(); continue;
+                default:
+                    if (!(t = _.trys, t = t.length > 0 && t[t.length - 1]) && (op[0] === 6 || op[0] === 2)) { _ = 0; continue; }
+                    if (op[0] === 3 && (!t || (op[1] > t[0] && op[1] < t[3]))) { _.label = op[1]; break; }
+                    if (op[0] === 6 && _.label < t[1]) { _.label = t[1]; t = op; break; }
+                    if (t && _.label < t[2]) { _.label = t[2]; _.ops.push(op); break; }
+                    if (t[2]) _.ops.pop();
+                    _.trys.pop(); continue;
+            }
+            op = body.call(thisArg, _);
+        } catch (e) { op = [6, e]; y = 0; } finally { f = t = 0; }
+        if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
+    }
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.createPresentationWithChart = void 0;
+var React = require("react");
+var sample_base_1 = require("../common/sample-base");
+var ej2_react_buttons_1 = require("@syncfusion/ej2-react-buttons");
+var ej2_pptx_1 = require("@syncfusion/ej2-pptx");
+function createPresentationWithChart() {
+    return __awaiter(this, void 0, void 0, function () {
+        var presentation, slide, chart, months, precipValues, tempValues, i, row, precipSeries, tempSeries;
+        return __generator(this, function (_a) {
+            switch (_a.label) {
+                case 0:
+                    presentation = ej2_pptx_1.Presentation.create();
+                    slide = presentation.slides.add({ layout: ej2_pptx_1.SlideLayoutType.Blank });
+                    chart = slide.shapes.addChart({
+                        type: ej2_pptx_1.OfficeChartType.ColumnClustered,
+                        name: 'Crescent City',
+                        bounds: { x: 1.93 * 72, y: 0.31 * 72, width: 9.48 * 72, height: 6.89 * 72 },
+                    });
+                    // Chart title
+                    chart.chartTitle = 'Crescent City, CA';
+                    // Populate chartData (1-based row and column indexing)
+                    // Row 1: Headers
+                    chart.chartData.setValue(1, 1, 'Month');
+                    chart.chartData.setValue(1, 2, 'Precipitation,in.');
+                    chart.chartData.setValue(1, 3, 'Temperature,deg.F');
+                    months = ['Jan', 'Feb', 'March', 'Apr', 'May', 'June',
+                        'July', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
+                    precipValues = [10.5, 15.7, 15.9, 10.2, 13.1, 13.3, 12.1, 13, 15.5, 13.4, 11.1, 13.8];
+                    tempValues = [12.4, 15.8, 9.7, 17.2, 6.5, 13.9, 11.3, 16.7, 8.8, 14.1, 10.6, 7.9];
+                    for (i = 0; i < months.length; i++) {
+                        row = i + 2;
+                        chart.chartData.setValue(row, 1, months[i]);
+                        chart.chartData.setValue(row, 2, precipValues[i]);
+                        chart.chartData.setValue(row, 3, tempValues[i]);
+                    }
+                    precipSeries = chart.series.add('Precipitation,in.');
+                    precipSeries.values = chart.chartData.getRange(2, 2, 13, 2);
+                    tempSeries = chart.series.add('Temperature,deg.F');
+                    tempSeries.values = chart.chartData.getRange(2, 3, 13, 3);
+                    chart.primaryCategoryAxis.categoryLabels = chart.chartData.getRange(2, 1, 13, 1);
+                    // Axes formatting
+                    chart.commitPrimaryCategoryAxis({
+                        hasMajorGridLines: true,
+                    });
+                    chart.commitPrimaryValueAxis({
+                        title: 'Precipitation,in.',
+                        maximumValue: 18,
+                        numberFormat: '0.0',
+                    });
+                    // Series styling
+                    chart.commitSeriesFormat(0, {
+                        fill: { type: 'solid', foreColor: 'DDA0DD' },
+                        line: { color: 'DDA0DD', weightPt: 1 },
+                    });
+                    // Legend
+                    chart.hasLegend = true;
+                    chart.legend.position = 'bottom';
+                    // Chart area and Plot area formatting
+                    chart.chartArea.fill.type = 'solid';
+                    chart.chartArea.fill.foreColor = 'FFFFFF';
+                    chart.plotArea.fill.type = 'solid';
+                    chart.plotArea.fill.foreColor = 'FFFFFF';
+                    chart.plotArea.line.color = 'D9D9D9';
+                    chart.plotArea.line.weightPt = 1;
+                    return [4 /*yield*/, presentation.save('Chart.pptx')];
+                case 1:
+                    _a.sent();
+                    return [2 /*return*/];
+            }
+        });
+    });
+}
+exports.createPresentationWithChart = createPresentationWithChart;
+var ChartFunctional = function () {
+    React.useEffect(function () {
+        (0, sample_base_1.updateSampleSection)();
+    }, []);
+    return (React.createElement("div", null,
+        React.createElement("div", { className: "control-section", style: { height: 'calc(100vh - 230px)' } },
+            React.createElement("div", { className: "tablediv", style: { fontSize: '14px' } },
+                React.createElement("div", { className: "rowdiv" },
+                    React.createElement("div", { className: "celldiv" },
+                        React.createElement("table", { style: { width: '100%' } },
+                            React.createElement("tbody", null,
+                                React.createElement("tr", null,
+                                    React.createElement("td", null, "Click the button to view a PowerPoint presentation generated using JavaScript PowerPoint library. Please note that Microsoft PowerPoint viewer or its equivalent is required to view the resultant document.")))),
+                        React.createElement("div", { style: { paddingTop: '22px' } },
+                            React.createElement(ej2_react_buttons_1.ButtonComponent, { id: "chartBtn", cssClass: "e-btn", content: "Create Presentation", onClick: function () {
+                                    void createPresentationWithChart();
+                                } })))))),
+        React.createElement("div", { id: "action-description" },
+            React.createElement("p", null, "This sample demonstrates how to create and customize charts in a PowerPoint presentation using the JavaScript PowerPoint Library.")),
+        React.createElement("div", { id: "description" },
+            React.createElement("p", null, "This sample demonstrates how to create and customize charts in a PowerPoint presentation:"),
+            React.createElement("p", null,
+                React.createElement("strong", null, "Key Features")),
+            React.createElement("ul", null,
+                React.createElement("li", null,
+                    React.createElement("strong", null, "Chart creation"),
+                    " - Create and add clustered column charts in PowerPoint Slide."),
+                React.createElement("li", null,
+                    React.createElement("strong", null, "Multiple data series"),
+                    " - Demonstrates adding multiple data series (Sales and Expenses) to a single chart."),
+                React.createElement("li", null,
+                    React.createElement("strong", null, "Chart formatting"),
+                    " - Applies custom colors, titles, and legends to the chart."),
+                React.createElement("li", null,
+                    React.createElement("strong", null, "Category axis"),
+                    " - Sets category labels for quarterly data representation.")))));
+};
+exports.default = ChartFunctional;
