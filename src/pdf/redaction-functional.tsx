@@ -228,7 +228,7 @@ const RedactionFunctional: React.FC = () => {
                         </div>
                     </div>
                 </div>
-                <div id="action-description">
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     <p>This sample demonstrates redacting a text from the PDF document. It is also possible to redact the images. The
                         redaction is a process of removing sensitive or unwanted information from the PDF document.</p>
                 </div>

@@ -51,7 +51,7 @@ var HelloWorldFunctional = function () {
                                                 width: '150px',
                                                 textTransform: 'capitalize'
                                             }, onClick: createPDF }))))))))),
-        React.createElement("div", { id: "action-description" },
+        React.createElement("div", { id: "action-description", style: { marginBottom: '10px' } },
             "This sample demonstrates the creation of simple PDF document. It draws the string 'Hello world!!!' in the desired location using the ",
             React.createElement("a", { href: "https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/text#draw-text-using-standard-fonts" }, "PDF standard font"),
             "."),

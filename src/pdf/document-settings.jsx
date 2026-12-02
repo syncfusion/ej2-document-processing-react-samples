@@ -4,63 +4,66 @@ import { PdfDocument, PdfBrush, PdfFontFamily, PdfFontStyle } from '@syncfusion/
 import { SampleBase } from '../common/sample-base';
 import { ButtonComponent } from '@syncfusion/ej2-react-buttons';
 export class DocumentSettingsClass extends SampleBase {
+    constructor() {
+        super(...arguments);
+        // generatePdf: main handler to build and download a PDF with document properties
+        this.generatePdf = () => {
+            // Create a new PDF document instance
+            const pdf = new PdfDocument();
+            // Set document metadata (author, title, dates, etc.)
+            const now = new Date();
+            pdf.setDocumentInformation({
+                author: 'Syncfusion',
+                creationDate: now,
+                modificationDate: now,
+                creator: 'Essential PDF',
+                keywords: 'PDF',
+                subject: 'Document information DEMO',
+                title: 'Syncfusion JavaScript PDF Library Example',
+                producer: 'Syncfusion PDF'
+            });
+            // Add a page and obtain graphics context for drawing
+            const page = pdf.addPage();
+            const g = page.graphics;
+            // Embed fonts for title and body text
+            const titleFont = pdf.embedFont(PdfFontFamily.helvetica, 12, PdfFontStyle.bold);
+            const bodyFont = pdf.embedFont(PdfFontFamily.helvetica, 10, PdfFontStyle.regular);
+            // Create a solid brush for drawing text (black)
+            const black = new PdfBrush({ r: 0, g: 0, b: 0 });
+            // Draw the document title on the page
+            g.drawString('Document Properties', titleFont, { x: 10, y: 10, width: 520, height: 20 }, black);
+            // Format dates for display in the document content
+            const formattedDate = now.toLocaleString('en-US', {
+                month: 'numeric',
+                day: 'numeric',
+                year: 'numeric',
+                hour: 'numeric',
+                minute: 'numeric',
+                second: 'numeric',
+                hour12: true
+            });
+            // Helper: draw a single line and advance vertical position
+            let y = 50;
+            const line = (text) => {
+                g.drawString(text, bodyFont, { x: 10, y, width: 520, height: 16 }, black);
+                y += 20;
+            };
+            // Draw document property lines to the page
+            line('Title: Syncfusion JavaScript PDF Library Example');
+            line('Author: Syncfusion');
+            line('Subject: Document information DEMO');
+            line('Keywords: PDF');
+            line('Created: ' + formattedDate);
+            line('Modified: ' + formattedDate);
+            line('Application: Essential PDF');
+            // Save file to client and release resources
+            pdf.save('DocPropertiesAndXml.pdf');
+            pdf.destroy();
+        };
+    }
     // Component lifecycle: reserved for future side-effects
     componentDidMount() {
     }
-    // generatePdf: main handler to build and download a PDF with document properties
-    generatePdf = () => {
-        // Create a new PDF document instance
-        const pdf = new PdfDocument();
-        // Set document metadata (author, title, dates, etc.)
-        const now = new Date();
-        pdf.setDocumentInformation({
-            author: 'Syncfusion',
-            creationDate: now,
-            modificationDate: now,
-            creator: 'Essential PDF',
-            keywords: 'PDF',
-            subject: 'Document information DEMO',
-            title: 'Syncfusion JavaScript PDF Library Example',
-            producer: 'Syncfusion PDF'
-        });
-        // Add a page and obtain graphics context for drawing
-        const page = pdf.addPage();
-        const g = page.graphics;
-        // Embed fonts for title and body text
-        const titleFont = pdf.embedFont(PdfFontFamily.helvetica, 12, PdfFontStyle.bold);
-        const bodyFont = pdf.embedFont(PdfFontFamily.helvetica, 10, PdfFontStyle.regular);
-        // Create a solid brush for drawing text (black)
-        const black = new PdfBrush({ r: 0, g: 0, b: 0 });
-        // Draw the document title on the page
-        g.drawString('Document Properties', titleFont, { x: 10, y: 10, width: 520, height: 20 }, black);
-        // Format dates for display in the document content
-        const formattedDate = now.toLocaleString('en-US', {
-            month: 'numeric',
-            day: 'numeric',
-            year: 'numeric',
-            hour: 'numeric',
-            minute: 'numeric',
-            second: 'numeric',
-            hour12: true
-        });
-        // Helper: draw a single line and advance vertical position
-        let y = 50;
-        const line = (text) => {
-            g.drawString(text, bodyFont, { x: 10, y, width: 520, height: 16 }, black);
-            y += 20;
-        };
-        // Draw document property lines to the page
-        line('Title: Syncfusion JavaScript PDF Library Example');
-        line('Author: Syncfusion');
-        line('Subject: Document information DEMO');
-        line('Keywords: PDF');
-        line('Created: ' + formattedDate);
-        line('Modified: ' + formattedDate);
-        line('Application: Essential PDF');
-        // Save file to client and release resources
-        pdf.save('DocPropertiesAndXml.pdf');
-        pdf.destroy();
-    };
     // Render: UI for the sample with instructions and Generate PDF button
     render() {
         return (<div>
@@ -90,7 +93,7 @@ export class DocumentSettingsClass extends SampleBase {
                         </div>
                     </div>
                 </div>
-                <div id="action-description">
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     <p>
                         This sample demonstrates adding PDF document properties such as title, author, keyword, subject, and producer etc.
                     </p>

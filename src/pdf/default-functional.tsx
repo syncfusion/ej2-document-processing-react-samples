@@ -160,7 +160,7 @@ const DefaultFunctional: React.FC = () => {
                     </div>
                 </div>
             </div>
-            <div id="action-description">
+            <div id="action-description" style={{ marginBottom: '10px' }}>
                 <p>This sample demonstrates how to create a simple PDF document with text and images.</p>
             </div>
             <div id="description">

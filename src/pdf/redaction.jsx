@@ -5,6 +5,55 @@ import { PdfDocument } from '@syncfusion/ej2-pdf';
 import { PdfRedactor, PdfRedactionRegion } from '@syncfusion/ej2-pdf-data-extract';
 // Component: Redaction — provides UI to redact regions from a PDF and download result.
 class Redaction extends React.Component {
+    constructor() {
+        super(...arguments);
+        this.hideNote = () => this.setState({ note: null });
+        /**
+         * Handles file input changes and stores the selected file in state.
+         */
+        this.onFileChange = (e) => {
+            this.hideNote();
+            const f = e.target.files?.[0] ?? null;
+            this.setState({ selectedFile: f });
+        };
+        // viewTemplate: download the sample PDF used by the demo for inspection.
+        this.viewTemplate = async () => {
+            const pdfData = await fetchAsUint8Array(input1);
+            this.downloadPdf(pdfData, 'RedactionTemplate.pdf');
+        };
+        // redactFromResource: apply predefined redaction regions to the bundled sample PDF.
+        this.redactFromResource = async () => {
+            const rects = [
+                { x: 70, y: 120, width: 200, height: 80 },
+                { x: 400, y: 150, width: 100, height: 30 }
+            ];
+            const pdfData = await fetchAsUint8Array(input1);
+            await this.redactPdf(pdfData, rects);
+        };
+        // redactFromUpload: read user-uploaded PDF and user-specified rectangle, validate and redact.
+        this.redactFromUpload = () => {
+            const fileInput = document.getElementById('pdfFile');
+            const msgSpan = document.getElementById('fileMessage');
+            if (msgSpan)
+                msgSpan.style.display = 'none';
+            const file = fileInput?.files?.[0];
+            if (!file) {
+                if (msgSpan)
+                    msgSpan.style.display = 'inline';
+                return;
+            }
+            const x = parseFloat(document.getElementById('x').value);
+            const y = parseFloat(document.getElementById('y').value);
+            const w = parseFloat(document.getElementById('width').value);
+            const h = parseFloat(document.getElementById('height').value);
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const bytes = new Uint8Array(e.target?.result);
+                await this.redactPdf(bytes, { x, y, width: w, height: h });
+            };
+            reader.readAsArrayBuffer(file);
+        };
+    }
     // redactPdf: core routine — apply one or more redaction rectangles to the provided PDF bytes and save.
     async redactPdf(pdfBytes, rect) {
         const pdf = new PdfDocument(pdfBytes);
@@ -25,52 +74,6 @@ class Redaction extends React.Component {
         pdf.save('Redaction.pdf');
         pdf.destroy();
     }
-    hideNote = () => this.setState({ note: null });
-    /**
-     * Handles file input changes and stores the selected file in state.
-     */
-    onFileChange = (e) => {
-        this.hideNote();
-        const f = e.target.files?.[0] ?? null;
-        this.setState({ selectedFile: f });
-    };
-    // viewTemplate: download the sample PDF used by the demo for inspection.
-    viewTemplate = async () => {
-        const pdfData = await fetchAsUint8Array(input1);
-        this.downloadPdf(pdfData, 'RedactionTemplate.pdf');
-    };
-    // redactFromResource: apply predefined redaction regions to the bundled sample PDF.
-    redactFromResource = async () => {
-        const rects = [
-            { x: 70, y: 120, width: 200, height: 80 },
-            { x: 400, y: 150, width: 100, height: 30 }
-        ];
-        const pdfData = await fetchAsUint8Array(input1);
-        await this.redactPdf(pdfData, rects);
-    };
-    // redactFromUpload: read user-uploaded PDF and user-specified rectangle, validate and redact.
-    redactFromUpload = () => {
-        const fileInput = document.getElementById('pdfFile');
-        const msgSpan = document.getElementById('fileMessage');
-        if (msgSpan)
-            msgSpan.style.display = 'none';
-        const file = fileInput?.files?.[0];
-        if (!file) {
-            if (msgSpan)
-                msgSpan.style.display = 'inline';
-            return;
-        }
-        const x = parseFloat(document.getElementById('x').value);
-        const y = parseFloat(document.getElementById('y').value);
-        const w = parseFloat(document.getElementById('width').value);
-        const h = parseFloat(document.getElementById('height').value);
-        const reader = new FileReader();
-        reader.onload = async (e) => {
-            const bytes = new Uint8Array(e.target?.result);
-            await this.redactPdf(bytes, { x, y, width: w, height: h });
-        };
-        reader.readAsArrayBuffer(file);
-    };
     // downloadPdf: helper to create a blob URL and trigger a browser download for the PDF bytes.
     downloadPdf(bytes, fileName) {
         const blob = new Blob([bytes.buffer], { type: 'application/pdf' });
@@ -135,7 +138,7 @@ class Redaction extends React.Component {
                         <ButtonComponent cssClass="e-btn" content="Redact PDF" style={{ width: '150px', textTransform: 'capitalize' }} onClick={this.redactFromUpload}/>
                     </div>
                 </div>
-                <div id="action-description">
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     <p>This sample demonstrates redacting a text from the PDF document. It is also possible to redact the images. The
                         redaction is a process of removing sensitive or unwanted information from the PDF document.</p>
                 </div>

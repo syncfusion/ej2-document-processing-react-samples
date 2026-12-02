@@ -29,7 +29,7 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     function verb(n) { return function (v) { return step([n, v]); }; }
     function step(op) {
         if (f) throw new TypeError("Generator is already executing.");
-        while (_) try {
+        while (g && (g = 0, op[0] && (_ = 0)), _) try {
             if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
             if (y = 0, t) op = [op[0] & 2, t.value];
             switch (op[0]) {
@@ -209,7 +209,7 @@ var Encryption = /** @class */ (function (_super) {
                                 React.createElement("input", { type: "text", id: "ownerPassword", placeholder: "Enter owner password", value: ownerPassword, onChange: this.handleOwnerPasswordChange })),
                             React.createElement("div", { className: "create-btn-row" },
                                 React.createElement(ej2_react_buttons_1.ButtonComponent, { ref: this.encryptBtnRef, id: "encryptPdfBtn", onClick: this.encryptPdf }, "Encrypt PDF"))))),
-                React.createElement("div", { id: "action-description" },
+                React.createElement("div", { id: "action-description", style: { marginBottom: '10px' } },
                     React.createElement("p", null, "This sample demonstrates how to encrypt the PDF document with encryption standards like 40-bit RC4, 128-bit RC4, 128-bit AES, 256-bit AES Revision 6 (PDF 1.7 Extension Level 3) and advanced encryption standard 256-bit AES Revision 6 (PDF 2.0) to protect documents against unauthorized access.")),
                 React.createElement("div", { id: "description" },
                     React.createElement("p", null, "This sample demonstrates the PDF encryption and password protection features of the Syncfusion JavaScript PDF Library. It showcases creating encrypted PDF documents with multiple encryption standards (40-bit RC4, 128-bit RC4, 128-bit AES, 256-bit AES, and 256-bit AES Revision 6). The sample demonstrates how to set user and owner passwords for access control, manage document permissions, and protect sensitive documents against unauthorized access."),

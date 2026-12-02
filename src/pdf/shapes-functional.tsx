@@ -12,7 +12,13 @@ import {
     PdfPen,
     PdfFontFamily,
     PdfFontStyle,
-    PdfLineJoin
+    PdfLineJoin,
+    PdfStandardFont,
+    PdfShapeElement,
+    PdfShapeType,
+    PdfLayoutFormat,
+    PdfLayoutType,
+    PdfLayoutBreakType
 } from '@syncfusion/ej2-pdf';
 import { updateSampleSection } from '../common/sample-base';
 const ShapesFunctional: React.FC = () => {
@@ -44,142 +50,78 @@ const ShapesFunctional: React.FC = () => {
         const doc = new PdfDocument();
         const page: PdfPage = doc.addPage();
         const g: PdfGraphics = page.graphics;
-        // Header font and default pen; colors and brushes declared near usage.
-        const headerFont = doc.embedFont(
-            PdfFontFamily.helvetica,
-            14,
-            PdfFontStyle.bold
-        );
+        // Header font and section brushes/pen used throughout the sample.
+        const headerFont: PdfStandardFont = new PdfStandardFont(PdfFontFamily.helvetica, 14, PdfFontStyle.bold);
+        const darkBlueBrush = new PdfBrush({ r: 0, g: 0, b: 139 });
+        const greenBrush = new PdfBrush({ r: 0, g: 128, b: 0 });
+        const brownBrush = new PdfBrush({ r: 165, g: 42, b: 42 });
+        // Brown rounded pen used by the polygon and pie sections.
+        const brownPen = new PdfPen({ r: 165, g: 42, b: 42 }, 10, { lineJoin: PdfLineJoin.round });
         // ---------- Polygon example ----------
-        // Configure pen for polygon outline and brush for fill.
-        let pen = new PdfPen({ r: 0, g: 0, b: 0 }, 3);
         const pointNum = 16;
         const radius = 100;
         const center = { x: 140, y: 140 };
-        const polygonPoints = makeRegularPolygon(
-            center.x,
-            center.y,
-            radius,
-            pointNum
-        );
-        // Style adjustments for a bold rounded polygon stroke.
-        pen._color = { r: 165, g: 42, b: 42 };
-        pen._width = 10;
-        pen._lineJoin = PdfLineJoin.round;
-        const greenBrush = new PdfBrush({ r: 0, g: 128, b: 0 });
-        g.drawString(
-            'Polygon',
-            headerFont,
-            { x: 50, y: 0, width: 100, height: 100 },
-            new PdfBrush({ r: 0, g: 0, b: 139 })
-        );
-        g.drawPolygon(polygonPoints, pen, greenBrush);
+        const polygonPoints = makeRegularPolygon(center.x, center.y, radius, pointNum);
+        g.drawString('Polygon', headerFont, { x: 50, y: 0, width: 100, height: 100 }, darkBlueBrush);
+        g.drawPolygon(polygonPoints, brownPen, greenBrush);
         // ---------- Pie shape examples ----------
-        // Draw multiple pie slices in a bounding rectangle.
-        let rect = { x: 20, y: 280, width: 200, height: 200 };
-        g.drawString(
-            'Pie shape',
-            headerFont,
-            { x: 50, y: 250, width: 100, height: 100 },
-            new PdfBrush({ r: 0, g: 0, b: 139 })
-        );
-        const brownBrush = new PdfBrush({ r: 165, g: 42, b: 42 });
-        const green = new PdfBrush({ r: 0, g: 128, b: 0 });
-        g.drawPie(rect, 180, 60, pen, green);
-        g.drawPie(rect, 300, 60, pen, green);
-        g.drawPie(rect, 60, 60, pen, green);
+        // Draw three pie slices forming a circle.
+        const pieBounds = { x: 20, y: 280, width: 200, height: 200 };
+        g.drawString('Pie shape', headerFont, { x: 50, y: 250, width: 100, height: 100 }, darkBlueBrush);
+        g.drawPie(pieBounds, 180, 60, brownPen, greenBrush);
+        g.drawPie(pieBounds, 360 - 60, 60, brownPen, greenBrush);
+        g.drawPie(pieBounds, 60, 60, brownPen, greenBrush);
         // ---------- Arc examples ----------
-        // Draw quarter-circle arcs with different offsets and colors.
-        g.drawString(
-            'Arcs',
-            headerFont,
-            { x: 330, y: 0, width: 100, height: 100 },
-            new PdfBrush({ r: 0, g: 0, b: 139 })
-        );
-        rect = { x: 310, y: 40, width: 200, height: 200 };
-        g.drawArc(rect, 0, 90, new PdfPen({ r: 165, g: 42, b: 42 }, 11));
-        g.drawArc(
-            { x: rect.x - 10, y: rect.y, width: rect.width, height: rect.height },
-            90,
-            90,
-            new PdfPen({ r: 0, g: 100, b: 0 }, 11)
-        );
-        g.drawArc(
-            { x: rect.x - 10, y: rect.y - 10, width: rect.width, height: rect.height },
-            180,
-            90,
-            new PdfPen({ r: 165, g: 42, b: 42 }, 11)
-        );
-        g.drawArc(
-            { x: rect.x, y: rect.y - 10, width: rect.width, height: rect.height },
-            270,
-            90,
-            new PdfPen({ r: 0, g: 100, b: 0 }, 11)
-        );
+        // Draw four arcs forming a circle with alternating colors.
+        g.drawString('Arcs', headerFont, { x: 330, y: 0, width: 100, height: 100 }, darkBlueBrush);
+        const arcBounds = { x: 310, y: 40, width: 200, height: 200 };
+        g.drawArc(arcBounds, 0, 90, new PdfPen({ r: 165, g: 42, b: 42 }, 11));
+        g.drawArc({ x: arcBounds.x - 10, y: arcBounds.y, width: arcBounds.width, height: arcBounds.height }, 90, 90, new PdfPen({ r: 0, g: 100, b: 0 }, 11));
+        g.drawArc({ x: arcBounds.x - 10, y: arcBounds.y - 10, width: arcBounds.width, height: arcBounds.height }, 180, 90, new PdfPen({ r: 165, g: 42, b: 42 }, 11));
+        g.drawArc({ x: arcBounds.x, y: arcBounds.y - 10, width: arcBounds.width, height: arcBounds.height }, 270, 90, new PdfPen({ r: 0, g: 100, b: 0 }, 11));
         // ---------- Simple rectangle ----------
-        // Draw a filled rectangle with colored border.
-        rect = { x: 310, y: 280, width: 200, height: 100 };
-        g.drawString(
-            'Simple Rectangle',
-            headerFont,
-            { x: 310, y: 255, width: 150, height: 100 },
-            new PdfBrush({ r: 0, g: 0, b: 139 })
-        );
-        g.drawRectangle(
-            rect,
-            new PdfPen({ r: 165, g: 42, b: 42 }, 11),
-            green
-        );
+        // Draw a simple rectangle with brown stroke and green fill.
+        const rectBounds = { x: 310, y: 280, width: 200, height: 100 };
+        g.drawString('Simple Rectangle', headerFont, { x: 310, y: 255, width: 150, height: 100 }, darkBlueBrush);
+        g.drawRectangle(rectBounds, new PdfPen({ r: 165, g: 42, b: 42 }, 11), greenBrush);
         // ---------- Shapes spanning pages (pagination) ----------
-        // Draw very tall ellipses that continue onto next page to show pagination behavior.
-        g.drawString(
-            'Shape with pagination',
-            headerFont,
-            { x: 300, y: 390, width: 200, height: 100 },
-            new PdfBrush({ r: 0, g: 0, b: 139 })
-        );
-        g.drawEllipse({ x: 300, y: 450, width: 160, height: 1100 }, brownBrush);
-        g.drawEllipse({ x: 320, y: 480, width: 160, height: 1100 }, green);
-        const page2 = doc.addPage();
-        const g2 = page2.graphics;
-        g2.drawEllipse({ x: 300, y: -480, width: 160, height: 1100 }, brownBrush);
-        g2.drawEllipse({ x: 320, y: -450, width: 160, height: 1100 }, green);
+        // Draw ellipses that paginate across exactly two pages.
+        g.drawString('Shape with pagination', headerFont, { x: 310, y: 395, width: 200, height: 30 }, darkBlueBrush);
+        const layoutFormat: PdfLayoutFormat = new PdfLayoutFormat();
+        layoutFormat.layout = PdfLayoutType.paginate;
+        layoutFormat.break = PdfLayoutBreakType.fitPage;
+        const brownEllipse: PdfShapeElement = {
+            shape: { type: PdfShapeType.Ellipse, bounds: { x: 300, y: 430, width: 160, height: 1060 } },
+            brush: brownBrush,
+            layoutFormat: { layoutType: layoutFormat.layout, breakType: layoutFormat.break }
+        };
+        const greenEllipse: PdfShapeElement = {
+            shape: { type: PdfShapeType.Ellipse, bounds: { x: 320, y: 460, width: 160, height: 1060 } },
+            brush: greenBrush,
+            layoutFormat: { layoutType: layoutFormat.layout, breakType: layoutFormat.break }
+        };
+        page.drawShapeElement(brownEllipse);
+        page.drawShapeElement(greenEllipse);
         // ---------- Transparency examples ----------
-        // Stack semi-transparent rectangles to demonstrate alpha blending.
-        g2.drawString(
-            'Transparent Rectangles',
-            headerFont,
-            { x: 50, y: 80, width: 200, height: 100 },
-            new PdfBrush({ r: 0, g: 0, b: 139 })
-        );
+        // Draw overlapping transparent rectangles on the last page.
+        const page2 = doc.getPage(doc.pageCount - 1);
+        const g2 = page2.graphics;
+        g2.drawString('Transparent Rectangles', headerFont, { x: 50, y: 80, width: 200, height: 100 }, darkBlueBrush);
         let r = { x: 10, y: 150, width: 100, height: 100 };
         let p = new PdfPen({ r: 0, g: 0, b: 0 }, 1);
-        let b = new PdfBrush({ r: 0, g: 100, b: 0 });
-        g2.drawRectangle(r, p, b);
+        g2.drawRectangle(r, p, new PdfBrush({ r: 0, g: 100, b: 0 }));
         r = { x: r.x + 20, y: r.y + 20, width: r.width, height: r.height };
         g2.setTransparency(0.7);
-        g2.drawRectangle(
-            r,
-            new PdfPen({ r: 165, g: 42, b: 42 }, 1),
-            new PdfBrush({ r: 165, g: 42, b: 42 })
-        );
+        g2.drawRectangle(r, new PdfPen({ r: 165, g: 42, b: 42 }, 1), new PdfBrush({ r: 165, g: 42, b: 42 }));
         r = { x: r.x + 20, y: r.y + 20, width: r.width, height: r.height };
         g2.setTransparency(0.5);
         g2.drawRectangle(r, p, new PdfBrush({ r: 0, g: 100, b: 0 }));
         r = { x: r.x + 20, y: r.y + 20, width: r.width, height: r.height };
         g2.setTransparency(0.25);
-        g2.drawRectangle(
-            r,
-            new PdfPen({ r: 0, g: 0, b: 255 }, 1),
-            new PdfBrush({ r: 128, g: 128, b: 128 })
-        );
+        g2.drawRectangle(r, new PdfPen({ r: 0, g: 0, b: 255 }, 1), new PdfBrush({ r: 128, g: 128, b: 128 }));
         r = { x: r.x + 20, y: r.y + 20, width: r.width, height: r.height };
         g2.setTransparency(0.1);
-        g2.drawRectangle(
-            r,
-            new PdfPen({ r: 0, g: 0, b: 0 }, 1),
-            new PdfBrush({ r: 0, g: 128, b: 0 })
-        );
+        g2.drawRectangle(r, p, new PdfBrush({ r: 0, g: 128, b: 0 }));
         // Save and cleanup document resources.
         doc.save('Shapes.pdf');
         doc.destroy();
@@ -206,7 +148,7 @@ const ShapesFunctional: React.FC = () => {
                     </div>
                 </div>
             </div>
-            <div id="action-description">
+            <div id="action-description" style={{ marginBottom: '10px' }}>
                 This sample demonstrates drawing of <a href="https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/shapes">shapes</a> such as Ellipse, Arcs, Polygon, Pie, and Rectangle in the PDF document.
             </div>
             <div id="description">

@@ -67,9 +67,12 @@ function generateDocumentSettings() {
     document.save('DocumentSettings.docx');
 }
 export default class DocumentSettings extends SampleBase {
-    generate = () => {
-        generateDocumentSettings();
-    };
+    constructor() {
+        super(...arguments);
+        this.generate = () => {
+            generateDocumentSettings();
+        };
+    }
     render() {
         return (<div>
                 <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

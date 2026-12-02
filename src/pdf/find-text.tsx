@@ -384,7 +384,7 @@ export class FindText extends React.Component<{}, FindTextState> {
                         </div>
                     </div>
                 </div>
-                <div id="action-description">
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     <p>This sample demonstrates how to search for specific text in a PDF document and retrieve the pages where the text
                         appears.</p>
                 </div>

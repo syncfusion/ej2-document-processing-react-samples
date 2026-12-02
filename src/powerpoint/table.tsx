@@ -135,7 +135,7 @@ export default class Table extends SampleBase<{}, {}> {
                                     <tbody>
                                         <tr>
                                             <td>
-                                                Click the button to view a PowerPoint presentation generated. Please note that Microsoft PowerPoint viewer or its equivalent is required to view the resultant document.
+                                                Click the button to view a PowerPoint presentation generated using JavaScript PowerPoint library. Please note that Microsoft PowerPoint viewer or its equivalent is required to view the resultant document.
                                             </td>
                                         </tr>
                                     </tbody>

@@ -29,7 +29,7 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     function verb(n) { return function (v) { return step([n, v]); }; }
     function step(op) {
         if (f) throw new TypeError("Generator is already executing.");
-        while (_) try {
+        while (g && (g = 0, op[0] && (_ = 0)), _) try {
             if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
             if (y = 0, t) op = [op[0] & 2, t.value];
             switch (op[0]) {
@@ -108,7 +108,7 @@ var MergeDocumentClass = /** @class */ (function (_super) {
                                         marginTop: '20px',
                                         marginLeft: '20px'
                                     }, onClick: this.mergePDF })))))),
-            React.createElement("div", { id: "action-description", style: { marginTop: '10px' } },
+            React.createElement("div", { id: "action-description", style: { marginBottom: '10px' } },
                 React.createElement("p", null, "This sample demonstrates how to merge two different PDF documents into a single PDF. It is also possible to import selective pages to the PDF document.")),
             React.createElement("div", { id: "description" },
                 React.createElement("p", null, "This sample demonstrates the comprehensive PDF merging and document assembly features of the Syncfusion JavaScript PDF Library. It showcases how to merge multiple PDF documents into a single consolidated document, import selective pages, and organize content from different sources. The sample demonstrates page selection, ordering, and document assembly for creating unified documents from multiple PDF sources."),

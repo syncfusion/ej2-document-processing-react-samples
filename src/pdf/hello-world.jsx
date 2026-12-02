@@ -4,30 +4,33 @@ import { ButtonComponent } from '@syncfusion/ej2-react-buttons';
 import { PdfDocument, PdfBrush, PdfFontFamily, PdfFontStyle } from '@syncfusion/ej2-pdf';
 import { SampleBase } from '../common/sample-base';
 export class HelloWorldClass extends SampleBase {
-    // createPDF: handler to build and save a simple PDF document
-    createPDF = () => {
-        // Create a new PDF document
-        const pdf = new PdfDocument();
-        // Add a new page
-        const page = pdf.addPage();
-        // Access graphics of the page for drawing operations
-        const graphics = page.graphics;
-        // Embed a standard font for the text
-        const font = pdf.embedFont(PdfFontFamily.helvetica, 36, PdfFontStyle.regular);
-        // Create a black brush used to draw the string
-        const brush = new PdfBrush({ r: 0, g: 0, b: 0 });
-        // Draw "Hello World" text at the specified location
-        graphics.drawString('Hello World!!!', font, {
-            x: 20,
-            y: 20,
-            width: graphics.clientSize.width - 20,
-            height: 60
-        }, brush);
-        // Save the generated PDF to the client
-        pdf.save('Sample.pdf');
-        // Release PDF resources
-        pdf.destroy();
-    };
+    constructor() {
+        super(...arguments);
+        // createPDF: handler to build and save a simple PDF document
+        this.createPDF = () => {
+            // Create a new PDF document
+            const pdf = new PdfDocument();
+            // Add a new page
+            const page = pdf.addPage();
+            // Access graphics of the page for drawing operations
+            const graphics = page.graphics;
+            // Embed a standard font for the text
+            const font = pdf.embedFont(PdfFontFamily.helvetica, 36, PdfFontStyle.regular);
+            // Create a black brush used to draw the string
+            const brush = new PdfBrush({ r: 0, g: 0, b: 0 });
+            // Draw "Hello World" text at the specified location
+            graphics.drawString('Hello World!!!', font, {
+                x: 20,
+                y: 20,
+                width: graphics.clientSize.width - 20,
+                height: 60
+            }, brush);
+            // Save the generated PDF to the client
+            pdf.save('Sample.pdf');
+            // Release PDF resources
+            pdf.destroy();
+        };
+    }
     render() {
         return (<div>
                 {/* Controls: instructions and Generate PDF button */}
@@ -60,7 +63,7 @@ export class HelloWorldClass extends SampleBase {
                         </div>
                     </div>
                 </div>
-                <div id="action-description">
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     This sample demonstrates the creation of simple PDF document. It draws the string 'Hello world!!!' in the
                     desired location using the <a href="https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/text#draw-text-using-standard-fonts">PDF standard font</a>.
                 </div>

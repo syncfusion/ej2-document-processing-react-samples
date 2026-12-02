@@ -227,7 +227,7 @@ const PageSettingsFunctional: React.FC = () => {
                 <div className="actions">
                     <ButtonComponent content="Generate PDF" onClick={createPdf} />
                 </div>
-                <div id="action-description">
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     <p>
                         This sample demonstrates adding pages with different settings such as rotation, orientation and page size.
                     </p>

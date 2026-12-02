@@ -227,7 +227,7 @@ export class DigitalSignatureValidation extends React.Component {
                         id="resultTextArea"
                     />
                 </div>
-                <div id="action-description">
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     <p>This sample demonstrates how to validate the digital signatures in existing PDF document.</p>
                 </div>
                 <div id="description">

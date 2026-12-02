@@ -96,7 +96,7 @@ class RtlText extends React.Component {
                         </div>
                     </div>
                 </div>
-                <div id="action-description">
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     <p>
                         This sample demonstrates drawing right-to-left language text in the PDF document. It is possible to draw RTL
                         languages such as Arabic, Hebrew, Persian, Urdu and more.

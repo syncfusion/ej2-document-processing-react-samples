@@ -32,9 +32,12 @@ async function generate() {
     doc.save('PieChart.docx');
 }
 export default class PieChart extends SampleBase {
-    generate = () => {
-        generate();
-    };
+    constructor() {
+        super(...arguments);
+        this.generate = () => {
+            generate();
+        };
+    }
     render() {
         return (<div>
             <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

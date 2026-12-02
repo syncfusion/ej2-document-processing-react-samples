@@ -29,7 +29,7 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     function verb(n) { return function (v) { return step([n, v]); }; }
     function step(op) {
         if (f) throw new TypeError("Generator is already executing.");
-        while (_) try {
+        while (g && (g = 0, op[0] && (_ = 0)), _) try {
             if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
             if (y = 0, t) op = [op[0] & 2, t.value];
             switch (op[0]) {
@@ -243,7 +243,7 @@ var DigitalSignatureValidation = /** @class */ (function (_super) {
                                             React.createElement("div", { className: "error", ref: this.errorDivRef })))))))),
                 React.createElement("br", null),
                 React.createElement("textarea", { ref: this.resultTextAreaRef, readOnly: true, className: "e-input", id: "resultTextArea" })),
-            React.createElement("div", { id: "action-description" },
+            React.createElement("div", { id: "action-description", style: { marginBottom: '10px' } },
                 React.createElement("p", null, "This sample demonstrates how to validate the digital signatures in existing PDF document.")),
             React.createElement("div", { id: "description" },
                 React.createElement("p", null, "This sample demonstrates the digital signature creation features of the Syncfusion JavaScript PDF Library. It showcases how to digitally sign new PDF documents and sign existing PDF files with X.509 certificates (PFX/P12 files). The sample demonstrates multiple cryptographic standards (CMS and CAdES), various digest algorithms (SHA1, SHA256, SHA384, SHA512, RIPEMD160), and flexible signature types (Standard and Author signatures) for document authentication and non-repudiation."),

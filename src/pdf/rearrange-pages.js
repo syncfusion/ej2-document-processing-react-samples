@@ -29,7 +29,7 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     function verb(n) { return function (v) { return step([n, v]); }; }
     function step(op) {
         if (f) throw new TypeError("Generator is already executing.");
-        while (_) try {
+        while (g && (g = 0, op[0] && (_ = 0)), _) try {
             if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
             if (y = 0, t) op = [op[0] & 2, t.value];
             switch (op[0]) {
@@ -124,7 +124,7 @@ var RearrangePages = /** @class */ (function (_super) {
                                     marginTop: '15px',
                                     marginLeft: '15px'
                                 }, onClick: this.rearrangePages }))))),
-            React.createElement("div", { id: "action-description", style: { marginTop: '10px' } },
+            React.createElement("div", { id: "action-description", style: { marginBottom: '10px' } },
                 React.createElement("p", null, "This sample demonstrates how to rearrange pages from an existing PDF document to make the document meaningful.")),
             React.createElement("div", { id: "description" },
                 React.createElement("p", null, "This sample demonstrates the comprehensive page rearrangement and organization features of the Syncfusion JavaScript PDF Library. It showcases how to reorganize pages in existing PDF documents by moving, duplicating, removing, and reordering pages to create meaningful document structures. The sample demonstrates programmatic page manipulation for document restructuring and content optimization."),

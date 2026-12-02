@@ -38,9 +38,12 @@ function generateShapes() {
     doc.save('Shapes.docx');
 }
 export default class Shapes extends SampleBase {
-    generate = () => {
-        generateShapes();
-    };
+    constructor() {
+        super(...arguments);
+        this.generate = () => {
+            generateShapes();
+        };
+    }
     render() {
         return (<div>
                 <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

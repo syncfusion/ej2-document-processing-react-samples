@@ -3,18 +3,132 @@ import { ButtonComponent } from '@syncfusion/ej2-react-buttons';
 import { PdfDataExtractor } from '@syncfusion/ej2-pdf-data-extract';
 import { PdfDocument } from '@syncfusion/ej2-pdf';
 export class FindText extends React.Component {
-    fileInputRef = React.createRef();
-    resultTextareaRef = React.createRef();
-    errorMessageRef = React.createRef();
-    successMessageRef = React.createRef();
-    searchTextInputRef = React.createRef();
-    matchCaseCheckboxRef = React.createRef();
-    wholeWordCheckboxRef = React.createRef();
-    findBtnRef = React.createRef();
-    DEFAULT_PDF_URL = 'https://cdn.syncfusion.com/content/pdf-resources/pdf-succinctly.pdf';
-    DEFAULT_FILENAME = 'PDF Succinctly.pdf';
     constructor(props) {
         super(props);
+        this.fileInputRef = React.createRef();
+        this.resultTextareaRef = React.createRef();
+        this.errorMessageRef = React.createRef();
+        this.successMessageRef = React.createRef();
+        this.searchTextInputRef = React.createRef();
+        this.matchCaseCheckboxRef = React.createRef();
+        this.wholeWordCheckboxRef = React.createRef();
+        this.findBtnRef = React.createRef();
+        this.DEFAULT_PDF_URL = 'https://cdn.syncfusion.com/content/pdf-resources/pdf-succinctly.pdf';
+        this.DEFAULT_FILENAME = 'PDF Succinctly.pdf';
+        this.readFileAsBytes = async (file) => {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    if (reader.result instanceof ArrayBuffer) {
+                        resolve(new Uint8Array(reader.result));
+                    }
+                    else {
+                        reject(new Error('Failed to read file'));
+                    }
+                };
+                reader.onerror = () => {
+                    reject(new Error('File reading error'));
+                };
+                reader.readAsArrayBuffer(file);
+            });
+        };
+        this.readFromPdfResources = async (url) => {
+            const res = await fetch(url);
+            if (!res.ok) {
+                throw new Error(`Failed to fetch PDF: ${res.status} ${res.statusText}`);
+            }
+            const buf = await res.arrayBuffer();
+            return new Uint8Array(buf);
+        };
+        this.showError = (message) => {
+            this.setState({ errorMessage: message, successMessage: '' });
+        };
+        this.showSuccess = (message) => {
+            this.setState({ successMessage: message, errorMessage: '' });
+        };
+        this.clearMessages = () => {
+            this.setState({ errorMessage: '', successMessage: '' });
+        };
+        this.handleFileChange = () => {
+            const file = this.fileInputRef.current?.files?.[0];
+            if (file) {
+                this.setState({
+                    selectedFile: file,
+                    filenameDisplay: file.name
+                });
+                this.clearMessages();
+            }
+        };
+        this.handleSearchTextChange = (e) => {
+            this.setState({ searchText: e.target.value });
+        };
+        this.handleMatchCaseChange = (e) => {
+            this.setState({ matchCase: e.target.checked });
+        };
+        this.handleWholeWordChange = (e) => {
+            this.setState({ wholeWord: e.target.checked });
+        };
+        this.handleFindText = async () => {
+            const searchText = this.state.searchText.trim();
+            if (!searchText) {
+                this.showError('Please enter text to search.');
+                return;
+            }
+            this.clearMessages();
+            this.setState({ resultText: '' });
+            try {
+                // Determine which PDF to use
+                let pdfBytes;
+                if (this.state.selectedFile) {
+                    pdfBytes = await this.readFileAsBytes(this.state.selectedFile);
+                }
+                else {
+                    pdfBytes = await this.readFromPdfResources(this.state.currentPdfUrl);
+                }
+                // Create PDF document instance
+                const pdf = new PdfDocument(pdfBytes);
+                // Use PdfDataExtractor to find text with options
+                const extractor = new PdfDataExtractor(pdf);
+                const options = {
+                    caseSensitive: this.state.matchCase,
+                    wholeWord: this.state.wholeWord
+                };
+                const results = extractor.findTextSync(searchText, options);
+                const occurrences = [];
+                let totalMatches = 0;
+                // Collect all occurrences with coordinates
+                results.searchResults.forEach((boundsCollection, pageNumber) => {
+                    boundsCollection.forEach((rectangle) => {
+                        occurrences.push({
+                            pageNumber: pageNumber,
+                            x: rectangle.x,
+                            y: rectangle.y,
+                            width: rectangle.width,
+                            height: rectangle.height
+                        });
+                        totalMatches++;
+                    });
+                });
+                pdf.destroy();
+                // Display results
+                if (totalMatches > 0) {
+                    let resultText = `The text "${searchText}" appears ${totalMatches} times in this document\n`;
+                    occurrences.forEach((occurrence, index) => {
+                        resultText += `Occurrence ${index + 1} is on page ${occurrence.pageNumber} with the following coordinates: `;
+                        resultText += `X:${occurrence.x}; Y:${occurrence.y}; Width:${occurrence.width}; Height:${occurrence.height}\n`;
+                    });
+                    this.setState({ resultText });
+                    this.showSuccess(`Search complete. Found ${totalMatches} match(es).`);
+                }
+                else {
+                    this.setState({ resultText: `No matches found for "${searchText}" in the PDF.` });
+                    this.showError('Search complete. No matches found.');
+                }
+            }
+            catch (error) {
+                this.showError(error instanceof Error ? error.message : 'An error occurred during search');
+            }
+        };
         this.state = {
             selectedFile: null,
             currentPdfUrl: this.DEFAULT_PDF_URL,
@@ -27,120 +141,6 @@ export class FindText extends React.Component {
             successMessage: ''
         };
     }
-    readFileAsBytes = async (file) => {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => {
-                if (reader.result instanceof ArrayBuffer) {
-                    resolve(new Uint8Array(reader.result));
-                }
-                else {
-                    reject(new Error('Failed to read file'));
-                }
-            };
-            reader.onerror = () => {
-                reject(new Error('File reading error'));
-            };
-            reader.readAsArrayBuffer(file);
-        });
-    };
-    readFromPdfResources = async (url) => {
-        const res = await fetch(url);
-        if (!res.ok) {
-            throw new Error(`Failed to fetch PDF: ${res.status} ${res.statusText}`);
-        }
-        const buf = await res.arrayBuffer();
-        return new Uint8Array(buf);
-    };
-    showError = (message) => {
-        this.setState({ errorMessage: message, successMessage: '' });
-    };
-    showSuccess = (message) => {
-        this.setState({ successMessage: message, errorMessage: '' });
-    };
-    clearMessages = () => {
-        this.setState({ errorMessage: '', successMessage: '' });
-    };
-    handleFileChange = () => {
-        const file = this.fileInputRef.current?.files?.[0];
-        if (file) {
-            this.setState({
-                selectedFile: file,
-                filenameDisplay: file.name
-            });
-            this.clearMessages();
-        }
-    };
-    handleSearchTextChange = (e) => {
-        this.setState({ searchText: e.target.value });
-    };
-    handleMatchCaseChange = (e) => {
-        this.setState({ matchCase: e.target.checked });
-    };
-    handleWholeWordChange = (e) => {
-        this.setState({ wholeWord: e.target.checked });
-    };
-    handleFindText = async () => {
-        const searchText = this.state.searchText.trim();
-        if (!searchText) {
-            this.showError('Please enter text to search.');
-            return;
-        }
-        this.clearMessages();
-        this.setState({ resultText: '' });
-        try {
-            // Determine which PDF to use
-            let pdfBytes;
-            if (this.state.selectedFile) {
-                pdfBytes = await this.readFileAsBytes(this.state.selectedFile);
-            }
-            else {
-                pdfBytes = await this.readFromPdfResources(this.state.currentPdfUrl);
-            }
-            // Create PDF document instance
-            const pdf = new PdfDocument(pdfBytes);
-            // Use PdfDataExtractor to find text with options
-            const extractor = new PdfDataExtractor(pdf);
-            const options = {
-                caseSensitive: this.state.matchCase,
-                wholeWord: this.state.wholeWord
-            };
-            const results = extractor.findTextSync(searchText, options);
-            const occurrences = [];
-            let totalMatches = 0;
-            // Collect all occurrences with coordinates
-            results.searchResults.forEach((boundsCollection, pageNumber) => {
-                boundsCollection.forEach((rectangle) => {
-                    occurrences.push({
-                        pageNumber: pageNumber,
-                        x: rectangle.x,
-                        y: rectangle.y,
-                        width: rectangle.width,
-                        height: rectangle.height
-                    });
-                    totalMatches++;
-                });
-            });
-            pdf.destroy();
-            // Display results
-            if (totalMatches > 0) {
-                let resultText = `The text "${searchText}" appears ${totalMatches} times in this document\n`;
-                occurrences.forEach((occurrence, index) => {
-                    resultText += `Occurrence ${index + 1} is on page ${occurrence.pageNumber} with the following coordinates: `;
-                    resultText += `X:${occurrence.x}; Y:${occurrence.y}; Width:${occurrence.width}; Height:${occurrence.height}\n`;
-                });
-                this.setState({ resultText });
-                this.showSuccess(`Search complete. Found ${totalMatches} match(es).`);
-            }
-            else {
-                this.setState({ resultText: `No matches found for "${searchText}" in the PDF.` });
-                this.showError('Search complete. No matches found.');
-            }
-        }
-        catch (error) {
-            this.showError(error instanceof Error ? error.message : 'An error occurred during search');
-        }
-    };
     render() {
         return (<div>
                 <style>
@@ -286,7 +286,7 @@ export class FindText extends React.Component {
                         </div>
                     </div>
                 </div>
-                <div id="action-description">
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     <p>This sample demonstrates how to search for specific text in a PDF document and retrieve the pages where the text
                         appears.</p>
                 </div>
