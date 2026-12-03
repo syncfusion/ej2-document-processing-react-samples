@@ -5,64 +5,67 @@ import { PdfDocument, PdfBrush, PdfFontFamily, PdfDestination, PdfStandardFont }
 import { SampleBase } from '../common/sample-base';
 // Component: generates a sample PDF with hierarchical bookmarks (chapters, sections, paragraphs)
 export class BookmarksClass extends SampleBase {
+    constructor() {
+        super(...arguments);
+        // Generate PDF with bookmarks
+        this.createPDF = () => {
+            // Create a new PDF document instance
+            const document = new PdfDocument();
+            // Loop to create 3 chapters and add pages/bookmarks
+            for (let i = 1; i <= 3; i++) {
+                // Add a page for the current chapter
+                const page = document.addPage();
+                const chapterTitle = `Chapter ${i}`;
+                // Draw chapter title (styled red)
+                this.drawTitle(page, chapterTitle, 10, 10, new PdfBrush({ r: 255, g: 0, b: 0 }));
+                const bookmarks = document.bookmarks;
+                const chapter = bookmarks.add(chapterTitle);
+                // Set chapter destination and color
+                chapter.destination = new PdfDestination(page, { x: 10, y: 10 });
+                chapter.color = { r: 255, g: 0, b: 0 };
+                const sec1Title = `Section ${i}.1`;
+                const sec2Title = `Section ${i}.2`;
+                // Draw section titles on the page (styled green)
+                this.drawTitle(page, sec1Title, 30, 30, new PdfBrush({ r: 0, g: 255, b: 0 }));
+                this.drawTitle(page, sec2Title, 30, 400, new PdfBrush({ r: 0, g: 255, b: 0 }));
+                const section1 = chapter.add(sec1Title);
+                section1.destination = new PdfDestination(page, { x: 30, y: 30 });
+                section1.color = { r: 0, g: 128, b: 0 };
+                const section2 = chapter.add(sec2Title);
+                section2.destination = new PdfDestination(page, { x: 30, y: 400 });
+                section2.color = { r: 0, g: 128, b: 0 };
+                const subs1 = [
+                    { t: `Paragraph ${i}.1.1`, pt: { x: 50, y: 50 } },
+                    { t: `Paragraph ${i}.1.2`, pt: { x: 50, y: 150 } },
+                    { t: `Paragraph ${i}.1.3`, pt: { x: 50, y: 250 } }
+                ];
+                for (const s of subs1) {
+                    // Paragraph bookmarks for section 1 (styled blue)
+                    this.drawTitle(page, s.t, s.pt.x, s.pt.y, new PdfBrush({ r: 0, g: 0, b: 255 }));
+                    const b = section1.add(s.t);
+                    b.destination = new PdfDestination(page, s.pt);
+                    b.color = { r: 0, g: 0, b: 255 };
+                }
+                const subs2 = [
+                    { t: `Paragraph ${i}.2.1`, pt: { x: 50, y: 420 } },
+                    { t: `Paragraph ${i}.2.2`, pt: { x: 50, y: 560 } },
+                    { t: `Paragraph ${i}.2.3`, pt: { x: 50, y: 680 } }
+                ];
+                for (const s of subs2) {
+                    // Paragraph bookmarks for section 2 (styled blue)
+                    this.drawTitle(page, s.t, s.pt.x, s.pt.y, new PdfBrush({ r: 0, g: 0, b: 255 }));
+                    const b = section2.add(s.t);
+                    b.destination = new PdfDestination(page, s.pt);
+                    b.color = { r: 0, g: 0, b: 255 };
+                }
+            }
+            // Persist generated document to disk as 'Bookmarks.pdf' and free resources
+            document.save('Bookmarks.pdf');
+            document.destroy();
+        };
+    }
     // Lifecycle: placeholder for mount logic (unused in this sample)
     componentDidMount() { }
-    // Generate PDF with bookmarks
-    createPDF = () => {
-        // Create a new PDF document instance
-        const document = new PdfDocument();
-        // Loop to create 3 chapters and add pages/bookmarks
-        for (let i = 1; i <= 3; i++) {
-            // Add a page for the current chapter
-            const page = document.addPage();
-            const chapterTitle = `Chapter ${i}`;
-            // Draw chapter title (styled red)
-            this.drawTitle(page, chapterTitle, 10, 10, new PdfBrush({ r: 255, g: 0, b: 0 }));
-            const bookmarks = document.bookmarks;
-            const chapter = bookmarks.add(chapterTitle);
-            // Set chapter destination and color
-            chapter.destination = new PdfDestination(page, { x: 10, y: 10 });
-            chapter.color = { r: 255, g: 0, b: 0 };
-            const sec1Title = `Section ${i}.1`;
-            const sec2Title = `Section ${i}.2`;
-            // Draw section titles on the page (styled green)
-            this.drawTitle(page, sec1Title, 30, 30, new PdfBrush({ r: 0, g: 255, b: 0 }));
-            this.drawTitle(page, sec2Title, 30, 400, new PdfBrush({ r: 0, g: 255, b: 0 }));
-            const section1 = chapter.add(sec1Title);
-            section1.destination = new PdfDestination(page, { x: 30, y: 30 });
-            section1.color = { r: 0, g: 128, b: 0 };
-            const section2 = chapter.add(sec2Title);
-            section2.destination = new PdfDestination(page, { x: 30, y: 400 });
-            section2.color = { r: 0, g: 128, b: 0 };
-            const subs1 = [
-                { t: `Paragraph ${i}.1.1`, pt: { x: 50, y: 50 } },
-                { t: `Paragraph ${i}.1.2`, pt: { x: 50, y: 150 } },
-                { t: `Paragraph ${i}.1.3`, pt: { x: 50, y: 250 } }
-            ];
-            for (const s of subs1) {
-                // Paragraph bookmarks for section 1 (styled blue)
-                this.drawTitle(page, s.t, s.pt.x, s.pt.y, new PdfBrush({ r: 0, g: 0, b: 255 }));
-                const b = section1.add(s.t);
-                b.destination = new PdfDestination(page, s.pt);
-                b.color = { r: 0, g: 0, b: 255 };
-            }
-            const subs2 = [
-                { t: `Paragraph ${i}.2.1`, pt: { x: 50, y: 420 } },
-                { t: `Paragraph ${i}.2.2`, pt: { x: 50, y: 560 } },
-                { t: `Paragraph ${i}.2.3`, pt: { x: 50, y: 680 } }
-            ];
-            for (const s of subs2) {
-                // Paragraph bookmarks for section 2 (styled blue)
-                this.drawTitle(page, s.t, s.pt.x, s.pt.y, new PdfBrush({ r: 0, g: 0, b: 255 }));
-                const b = section2.add(s.t);
-                b.destination = new PdfDestination(page, s.pt);
-                b.color = { r: 0, g: 0, b: 255 };
-            }
-        }
-        // Persist generated document to disk as 'Bookmarks.pdf' and free resources
-        document.save('Bookmarks.pdf');
-        document.destroy();
-    };
     // Draw text helper: renders a string using Helvetica size 10 within provided bounds
     drawTitle(page, title, x, y, brush) {
         const font = new PdfStandardFont(PdfFontFamily.helvetica, 10);
@@ -95,7 +98,7 @@ export class BookmarksClass extends SampleBase {
                         </div>
                     </div>
                 </div>
-                <div id="action-description">
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     <p>
                         This sample demonstrates how to add bookmark with the different style in the document. It is also possible to
                         insert, remove, change text appearance, change destination and more from the PDF document.

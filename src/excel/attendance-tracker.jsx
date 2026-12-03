@@ -138,13 +138,16 @@ export async function generateAttendanceTracker() {
     downloadBytes(await workbook.save(), 'AttendanceTracker.xlsx');
 }
 export class AttendanceTracker extends SampleBase {
-    state = { error: '' };
-    generate = () => {
-        this.setState({ error: '' });
-        generateAttendanceTracker().catch((error) => {
-            this.setState({ error: error instanceof Error ? error.message : 'Unable to generate the Excel workbook.' });
-        });
-    };
+    constructor() {
+        super(...arguments);
+        this.state = { error: '' };
+        this.generate = () => {
+            this.setState({ error: '' });
+            generateAttendanceTracker().catch((error) => {
+                this.setState({ error: error instanceof Error ? error.message : 'Unable to generate the Excel workbook.' });
+            });
+        };
+    }
     render() {
         return (<div>
                 <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

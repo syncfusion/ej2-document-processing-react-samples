@@ -3,47 +3,50 @@ import { PdfDocument, PdfFontFamily, PdfLayoutFormat, PdfLayoutType, PdfLayoutBr
 import { SampleBase } from '../common/sample-base';
 import { ButtonComponent } from '@syncfusion/ej2-react-buttons';
 export class TextFlow extends SampleBase {
-    createPDF = async () => {
-        let textContent = '';
-        try {
-            // Fetch remote text content to render into PDF
-            const resp = await fetch('https://cdn.syncfusion.com/content/pdf-resources/pdf-textFlow.txt');
-            if (resp.ok) {
-                textContent = await resp.text();
+    constructor() {
+        super(...arguments);
+        this.createPDF = async () => {
+            let textContent = '';
+            try {
+                // Fetch remote text content to render into PDF
+                const resp = await fetch('https://cdn.syncfusion.com/content/pdf-resources/pdf-textFlow.txt');
+                if (resp.ok) {
+                    textContent = await resp.text();
+                }
             }
-        }
-        catch (e) {
-            // ignore fetch errors
-        }
-        // Create PDF document and add a page
-        const doc = new PdfDocument();
-        const page = doc.addPage();
-        // Use page clientSize to determine usable area for layout
-        const clientSize = page.graphics.clientSize;
-        // Configure pagination layout so long text automatically flows across pages
-        const layoutFormat = new PdfLayoutFormat();
-        layoutFormat.layout = PdfLayoutType.paginate;
-        layoutFormat.break = PdfLayoutBreakType.fitPage;
-        layoutFormat.paginateBounds = { x: 0, y: 0, width: clientSize.width, height: clientSize.height };
-        // Define a text element with styling and layout options
-        let element = {
-            text: textContent,
-            font: new PdfStandardFont(PdfFontFamily.timesRoman, 14),
-            brush: new PdfBrush({ r: 0, g: 0, b: 0 }),
-            layoutFormat: layoutFormat // Apply the pagination layout settings
+            catch (e) {
+                // ignore fetch errors
+            }
+            // Create PDF document and add a page
+            const doc = new PdfDocument();
+            const page = doc.addPage();
+            // Use page clientSize to determine usable area for layout
+            const clientSize = page.graphics.clientSize;
+            // Configure pagination layout so long text automatically flows across pages
+            const layoutFormat = new PdfLayoutFormat();
+            layoutFormat.layout = PdfLayoutType.paginate;
+            layoutFormat.break = PdfLayoutBreakType.fitPage;
+            layoutFormat.paginateBounds = { x: 0, y: 0, width: clientSize.width, height: clientSize.height };
+            // Define a text element with styling and layout options
+            let element = {
+                text: textContent,
+                font: new PdfStandardFont(PdfFontFamily.timesRoman, 14),
+                brush: new PdfBrush({ r: 0, g: 0, b: 0 }),
+                layoutFormat: layoutFormat // Apply the pagination layout settings
+            };
+            // Draw the text element on the page within the specified bounds
+            page.drawTextElement(element, {
+                x: 0,
+                y: 0,
+                width: clientSize.width,
+                height: clientSize.height // Height matches page height
+            });
+            // Save generated PDF locally and free resources
+            doc.save('TextFlowOutput.pdf');
+            // Destroy the document
+            doc.destroy();
         };
-        // Draw the text element on the page within the specified bounds
-        page.drawTextElement(element, {
-            x: 0,
-            y: 0,
-            width: clientSize.width,
-            height: clientSize.height // Height matches page height
-        });
-        // Save generated PDF locally and free resources
-        doc.save('TextFlowOutput.pdf');
-        // Destroy the document
-        doc.destroy();
-    };
+    }
     render() {
         return (<div>
                 <div className="control-section">
@@ -68,7 +71,7 @@ export class TextFlow extends SampleBase {
                         </div>
                     </div>
                 </div>
-                <div id="action-description" style={{ marginTop: '10px' }}>
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     <p>This sample demonstrates the creation of PDF document with large text that flows over multiple pages. The user can also draw multiple paragraphs sequentially.</p>
                 </div>
                 <div id="description">

@@ -29,7 +29,7 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     function verb(n) { return function (v) { return step([n, v]); }; }
     function step(op) {
         if (f) throw new TypeError("Generator is already executing.");
-        while (_) try {
+        while (g && (g = 0, op[0] && (_ = 0)), _) try {
             if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
             if (y = 0, t) op = [op[0] & 2, t.value];
             switch (op[0]) {
@@ -126,7 +126,7 @@ var TextFlow = /** @class */ (function (_super) {
                                             React.createElement("td", { align: "left" },
                                                 React.createElement("br", null),
                                                 React.createElement(ej2_react_buttons_1.ButtonComponent, { id: "multiColumn", cssClass: "e-btn", content: "Generate PDF", style: { width: '150px', textTransform: 'capitalize' }, onClick: this.createPDF })))))))))),
-            React.createElement("div", { id: "action-description", style: { marginTop: '10px' } },
+            React.createElement("div", { id: "action-description", style: { marginBottom: '10px' } },
                 React.createElement("p", null, "This sample demonstrates the creation of PDF document with large text that flows over multiple pages. The user can also draw multiple paragraphs sequentially.")),
             React.createElement("div", { id: "description" },
                 React.createElement("p", null, "This sample demonstrates the comprehensive text flow and automatic pagination features of the Syncfusion JavaScript PDF Library. It showcases how to create PDF documents with large text content that automatically flows across multiple pages. The sample demonstrates automatic layout, pagination, paragraph sequencing, and intelligent text wrapping for creating documents with dynamic and flowing content."),

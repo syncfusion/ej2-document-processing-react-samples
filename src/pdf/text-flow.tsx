@@ -81,7 +81,7 @@ export class TextFlow extends SampleBase<{}, {}> {
                         </div>
                     </div>
                 </div>
-                <div id="action-description" style={{ marginTop: '10px' }}>
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     <p>This sample demonstrates the creation of PDF document with large text that flows over multiple pages. The user can also draw multiple paragraphs sequentially.</p>
                 </div>
                 <div id="description">

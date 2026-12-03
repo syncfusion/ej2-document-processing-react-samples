@@ -14,7 +14,7 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     function verb(n) { return function (v) { return step([n, v]); }; }
     function step(op) {
         if (f) throw new TypeError("Generator is already executing.");
-        while (_) try {
+        while (g && (g = 0, op[0] && (_ = 0)), _) try {
             if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
             if (y = 0, t) op = [op[0] & 2, t.value];
             switch (op[0]) {
@@ -236,7 +236,7 @@ var FindTextFunctional = function () {
                                             React.createElement("textarea", { ref: resultTextareaRef, id: "resultTextarea", className: "e-input", readOnly: true, value: resultText })))))))),
                 React.createElement("div", { id: "errorMessage", className: "error ".concat(errorMessage ? 'show' : '') }, errorMessage),
                 React.createElement("div", { id: "successMessage", className: "success ".concat(successMessage ? 'show' : '') }, successMessage))),
-        React.createElement("div", { id: "action-description" },
+        React.createElement("div", { id: "action-description", style: { marginBottom: '10px' } },
             React.createElement("p", null, "This sample demonstrates how to search for specific text in a PDF document and retrieve the pages where the text appears.")),
         React.createElement("div", { id: "description" },
             React.createElement("p", null, "This sample demonstrates the comprehensive text search and find features of the Syncfusion JavaScript PDF Library. It showcases how to search for specific text in PDF documents with advanced search options including case-sensitive matching and whole-word searching. The sample demonstrates how to locate text occurrences, retrieve page numbers, and enable quick navigation to search results within PDF documents."),

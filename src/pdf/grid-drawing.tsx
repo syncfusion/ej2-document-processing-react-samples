@@ -180,7 +180,7 @@ export class GridDrawing extends SampleBase<{}, GridDrawingState> {
                 </div>
 
                 {/* Provides a short description of the sample. */}
-                <div id="action-description">
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     <p>
                         This sample demonstrates how to create and customize a PDF grid using the Syncfusion JavaScript PDF Library.
                         Choose a built-in table style to apply predefined formatting to the PDF grid.

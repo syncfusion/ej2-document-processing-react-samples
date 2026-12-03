@@ -48,6 +48,13 @@ export async function findAndHighlight(searchText, matchCase, matchWholeWord, hi
 export default class FindAndHighlight extends SampleBase {
     constructor(props) {
         super(props);
+        this.handleViewTemplate = () => {
+            downloadTemplate(inputTemplateUrl, 'FindAndHighlightInput.pptx');
+        };
+        this.handleHighlight = () => {
+            const { searchText, matchCase, matchWholeWord, highlightFirst } = this.state;
+            void findAndHighlight(searchText, matchCase, matchWholeWord, highlightFirst);
+        };
         this.state = {
             searchText: 'product',
             matchCase: false,
@@ -55,13 +62,6 @@ export default class FindAndHighlight extends SampleBase {
             highlightFirst: false,
         };
     }
-    handleViewTemplate = () => {
-        downloadTemplate(inputTemplateUrl, 'FindAndHighlightInput.pptx');
-    };
-    handleHighlight = () => {
-        const { searchText, matchCase, matchWholeWord, highlightFirst } = this.state;
-        void findAndHighlight(searchText, matchCase, matchWholeWord, highlightFirst);
-    };
     render() {
         return (<div>
                 <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

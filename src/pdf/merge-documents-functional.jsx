@@ -52,7 +52,7 @@ const MergeDocumentFunctional = () => {
                     </div>
                 </div>
             </div>
-            <div id="action-description" style={{ marginTop: '10px' }}>
+            <div id="action-description" style={{ marginBottom: '10px' }}>
                 <p>This sample demonstrates how to merge two different PDF documents into a single PDF. It is also possible to import selective pages to the PDF document.</p>
             </div>
             <div id="description">

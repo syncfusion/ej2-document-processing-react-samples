@@ -90,7 +90,7 @@ const DocumentSettingsFunctional = () => {
                     </div>
                 </div>
             </div>
-            <div id="action-description">
+            <div id="action-description" style={{ marginBottom: '10px' }}>
                 <p>
                     This sample demonstrates adding PDF document properties such as title, author, keyword, subject, and producer etc.
                 </p>

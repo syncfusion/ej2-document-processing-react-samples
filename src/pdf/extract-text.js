@@ -29,7 +29,7 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     function verb(n) { return function (v) { return step([n, v]); }; }
     function step(op) {
         if (f) throw new TypeError("Generator is already executing.");
-        while (_) try {
+        while (g && (g = 0, op[0] && (_ = 0)), _) try {
             if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
             if (y = 0, t) op = [op[0] & 2, t.value];
             switch (op[0]) {
@@ -168,7 +168,7 @@ var ExtractTextClass = /** @class */ (function (_super) {
                                                 React.createElement("br", null),
                                                 React.createElement("button", { id: "viewtemplatebtn", style: { width: '150px', textTransform: 'capitalize' } }, "View Template"),
                                                 React.createElement("button", { id: "normalbtn", style: { width: '150px', marginLeft: '8px', textTransform: 'capitalize' } }, "Extract Text")))))))))),
-            React.createElement("div", { id: "action-description", style: { marginTop: '10px' } },
+            React.createElement("div", { id: "action-description", style: { marginBottom: '10px' } },
                 React.createElement("p", null,
                     "This sample demonstrates ",
                     React.createElement("a", { href: "https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/text-extraction" }, "how to extract text from the PDF document"),

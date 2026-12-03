@@ -97,20 +97,20 @@ async function generateHeaderFooter(differentFirstPage, differentOddEvenPages) {
 export default class HeaderFooter extends SampleBase {
     constructor(props) {
         super(props);
+        this.onFirstPageChange = (e) => {
+            this.setState({ differentFirstPage: e.target.checked });
+        };
+        this.onOddEvenChange = (e) => {
+            this.setState({ differentOddEven: e.target.checked });
+        };
+        this.generate = () => {
+            generateHeaderFooter(this.state.differentFirstPage, this.state.differentOddEven);
+        };
         this.state = {
             differentFirstPage: true,
             differentOddEven: true
         };
     }
-    onFirstPageChange = (e) => {
-        this.setState({ differentFirstPage: e.target.checked });
-    };
-    onOddEvenChange = (e) => {
-        this.setState({ differentOddEven: e.target.checked });
-    };
-    generate = () => {
-        generateHeaderFooter(this.state.differentFirstPage, this.state.differentOddEven);
-    };
     render() {
         return (<div>
             <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

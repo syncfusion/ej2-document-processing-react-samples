@@ -5,28 +5,31 @@ import { PdfDocument } from '@syncfusion/ej2-pdf';
 import { SampleBase } from '../common/sample-base';
 // Component: Demonstrates merging two PDF documents into a single PDF.
 export class MergeDocumentClass extends SampleBase {
-    // Reference to the checkbox that toggles resource optimization during import.
-    optimizeRef = React.createRef();
-    // mergePDF: fetch the template PDF, create two documents, import pages from one into the other, then save.
-    mergePDF = async () => {
-        try {
-            // Fetch the template PDF as raw bytes for constructing PdfDocument instances.
-            const pdfBytes = await fetchAsUint8Array(templateUrl);
-            // Create two PdfDocument instances from the same source for demonstration purposes.
-            const doc1 = new PdfDocument(pdfBytes);
-            const doc2 = new PdfDocument(pdfBytes);
-            // Import the full page range from doc2 into doc1 using the configured options.
-            doc1.importPageRange(doc2, 0, doc2.pageCount - 1);
-            // Save the merged document and free resources.
-            doc1.save(outputPdfName);
-            doc1.destroy();
-            doc2.destroy();
-        }
-        catch (err) {
-            // Log any errors encountered during fetching or merging.
-            console.error('Merge PDFs failed:', err);
-        }
-    };
+    constructor() {
+        super(...arguments);
+        // Reference to the checkbox that toggles resource optimization during import.
+        this.optimizeRef = React.createRef();
+        // mergePDF: fetch the template PDF, create two documents, import pages from one into the other, then save.
+        this.mergePDF = async () => {
+            try {
+                // Fetch the template PDF as raw bytes for constructing PdfDocument instances.
+                const pdfBytes = await fetchAsUint8Array(templateUrl);
+                // Create two PdfDocument instances from the same source for demonstration purposes.
+                const doc1 = new PdfDocument(pdfBytes);
+                const doc2 = new PdfDocument(pdfBytes);
+                // Import the full page range from doc2 into doc1 using the configured options.
+                doc1.importPageRange(doc2, 0, doc2.pageCount - 1);
+                // Save the merged document and free resources.
+                doc1.save(outputPdfName);
+                doc1.destroy();
+                doc2.destroy();
+            }
+            catch (err) {
+                // Log any errors encountered during fetching or merging.
+                console.error('Merge PDFs failed:', err);
+            }
+        };
+    }
     render() {
         return (<div>
                 <div className="control-section">
@@ -51,7 +54,7 @@ export class MergeDocumentClass extends SampleBase {
                         </div>
                     </div>
                 </div>
-                <div id="action-description" style={{ marginTop: '10px' }}>
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     <p>This sample demonstrates how to merge two different PDF documents into a single PDF. It is also possible to import selective pages to the PDF document.</p>
                 </div>
                 <div id="description">

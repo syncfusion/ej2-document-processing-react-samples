@@ -4,88 +4,91 @@ import { ButtonComponent } from '@syncfusion/ej2-react-buttons';
 import { DropDownListComponent } from '@syncfusion/ej2-react-dropdowns';
 import { PdfDocument, PdfPageSettings, PdfMargins, PdfPen, PdfBrush, PdfFontFamily, PdfFontStyle, PdfPageOrientation, PdfRotationAngle } from '@syncfusion/ej2-pdf';
 export class PageSettings extends React.Component {
-    // Ref to page count input so we can increment it via the Add Page control.
-    pageCountRef = React.createRef();
+    constructor() {
+        super(...arguments);
+        // Ref to page count input so we can increment it via the Add Page control.
+        this.pageCountRef = React.createRef();
+        // createPdf: reads UI selections, configures page settings, draws content and saves the PDF.
+        this.createPdf = () => {
+            const controlValue = (id, fallback) => {
+                const el = document.getElementById(id);
+                if (!el)
+                    return fallback;
+                const inst = el.ej2_instances && el.ej2_instances[0];
+                if (inst && typeof inst.value !== 'undefined') {
+                    return String(inst.value || fallback);
+                }
+                return (el.value || fallback);
+            };
+            const ps = controlValue('ps', 'A4');
+            const po = controlValue('po', 'Portrait');
+            const pm = controlValue('pm', 'No margin');
+            const pr = controlValue('pr', '0');
+            const pageCount = Math.max(1, parseInt(this.pageCountRef.current?.value || document.getElementById('pageCount')?.value || '1', 10) || 1);
+            // Configure the PdfPageSettings (size, orientation, rotation, margins).
+            const settings = new PdfPageSettings();
+            settings.size = this.getPageSize(ps);
+            settings.orientation =
+                po === 'Portrait'
+                    ? PdfPageOrientation.portrait
+                    : PdfPageOrientation.landscape;
+            settings.rotation = this.getRotationAngle(pr);
+            settings.margins = new PdfMargins(this.getMargin(pm));
+            // Create the PDF document and common drawing resources.
+            const pdf = new PdfDocument();
+            const pen = new PdfPen({ r: 0, g: 0, b: 0 }, 6);
+            const bgBrush = new PdfBrush({ r: 144, g: 238, b: 144 });
+            const textBrush = new PdfBrush({ r: 0, g: 0, b: 0 });
+            const font = pdf.embedFont(PdfFontFamily.helvetica, 16, PdfFontStyle.regular);
+            // Loop through requested page count and draw background, divider and footer per page.
+            for (let i = 0; i < pageCount; i++) {
+                let page;
+                if (pdf.addSection) {
+                    const section = pdf.addSection(settings);
+                    if (section.pageSettings && section.pageSettings.transition) {
+                        section.pageSettings.transition.pageDuration = 1;
+                        section.pageSettings.transition.duration = 1;
+                        if (pdf.PdfTransitionStyle && typeof pdf.PdfTransitionStyle.box !== 'undefined') {
+                            section.pageSettings.transition.style = pdf.PdfTransitionStyle.box;
+                        }
+                        else {
+                            section.pageSettings.transition.style = 'Box';
+                        }
+                    }
+                    page = section.addPage();
+                }
+                else {
+                    page = pdf.addPage(settings);
+                }
+                const g = page.graphics;
+                const size = g.clientSize;
+                // Draw full-page background to visualize page area.
+                g.drawRectangle({ x: 0, y: 0, width: size.width, height: size.height }, bgBrush);
+                // Draw a horizontal divider line.
+                g.drawLine(pen, { x: 0, y: 100 }, { x: Math.min(300, size.width), y: 100 });
+                // Draw page number/footer using the client size for positioning.
+                g.drawString(`Page ${i + 1} of ${pageCount}`, font, {
+                    x: size.width - 150,
+                    y: size.height - 40,
+                    width: 140,
+                    height: 30
+                }, textBrush);
+            }
+            // Save and release resources.
+            pdf.save('PageSettings.pdf');
+            pdf.destroy();
+        };
+        // addPage: increments the pages count displayed in the readOnly input.
+        this.addPage = () => {
+            if (this.pageCountRef.current) {
+                const val = parseInt(this.pageCountRef.current.value, 10) || 1;
+                this.pageCountRef.current.value = String(val + 1);
+            }
+        };
+    }
     componentDidMount() {
         // No-op: using React Syncfusion components directly in JSX
     }
-    // createPdf: reads UI selections, configures page settings, draws content and saves the PDF.
-    createPdf = () => {
-        const controlValue = (id, fallback) => {
-            const el = document.getElementById(id);
-            if (!el)
-                return fallback;
-            const inst = el.ej2_instances && el.ej2_instances[0];
-            if (inst && typeof inst.value !== 'undefined') {
-                return String(inst.value || fallback);
-            }
-            return (el.value || fallback);
-        };
-        const ps = controlValue('ps', 'A4');
-        const po = controlValue('po', 'Portrait');
-        const pm = controlValue('pm', 'No margin');
-        const pr = controlValue('pr', '0');
-        const pageCount = Math.max(1, parseInt(this.pageCountRef.current?.value || document.getElementById('pageCount')?.value || '1', 10) || 1);
-        // Configure the PdfPageSettings (size, orientation, rotation, margins).
-        const settings = new PdfPageSettings();
-        settings.size = this.getPageSize(ps);
-        settings.orientation =
-            po === 'Portrait'
-                ? PdfPageOrientation.portrait
-                : PdfPageOrientation.landscape;
-        settings.rotation = this.getRotationAngle(pr);
-        settings.margins = new PdfMargins(this.getMargin(pm));
-        // Create the PDF document and common drawing resources.
-        const pdf = new PdfDocument();
-        const pen = new PdfPen({ r: 0, g: 0, b: 0 }, 6);
-        const bgBrush = new PdfBrush({ r: 144, g: 238, b: 144 });
-        const textBrush = new PdfBrush({ r: 0, g: 0, b: 0 });
-        const font = pdf.embedFont(PdfFontFamily.helvetica, 16, PdfFontStyle.regular);
-        // Loop through requested page count and draw background, divider and footer per page.
-        for (let i = 0; i < pageCount; i++) {
-            let page;
-            if (pdf.addSection) {
-                const section = pdf.addSection(settings);
-                if (section.pageSettings && section.pageSettings.transition) {
-                    section.pageSettings.transition.pageDuration = 1;
-                    section.pageSettings.transition.duration = 1;
-                    if (pdf.PdfTransitionStyle && typeof pdf.PdfTransitionStyle.box !== 'undefined') {
-                        section.pageSettings.transition.style = pdf.PdfTransitionStyle.box;
-                    }
-                    else {
-                        section.pageSettings.transition.style = 'Box';
-                    }
-                }
-                page = section.addPage();
-            }
-            else {
-                page = pdf.addPage(settings);
-            }
-            const g = page.graphics;
-            const size = g.clientSize;
-            // Draw full-page background to visualize page area.
-            g.drawRectangle({ x: 0, y: 0, width: size.width, height: size.height }, bgBrush);
-            // Draw a horizontal divider line.
-            g.drawLine(pen, { x: 0, y: 100 }, { x: Math.min(300, size.width), y: 100 });
-            // Draw page number/footer using the client size for positioning.
-            g.drawString(`Page ${i + 1} of ${pageCount}`, font, {
-                x: size.width - 150,
-                y: size.height - 40,
-                width: 140,
-                height: 30
-            }, textBrush);
-        }
-        // Save and release resources.
-        pdf.save('PageSettings.pdf');
-        pdf.destroy();
-    };
-    // addPage: increments the pages count displayed in the readOnly input.
-    addPage = () => {
-        if (this.pageCountRef.current) {
-            const val = parseInt(this.pageCountRef.current.value, 10) || 1;
-            this.pageCountRef.current.value = String(val + 1);
-        }
-    };
     // getPageSize: return width/height for common paper sizes.
     getPageSize(name) {
         const sizes = {
@@ -229,7 +232,7 @@ export class PageSettings extends React.Component {
                 <div className="actions">
                     <ButtonComponent content="Generate PDF" onClick={this.createPdf}/>
                 </div>
-                <div id="action-description">
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     <p>
                         This sample demonstrates adding pages with different settings such as rotation, orientation and page size.
                     </p>

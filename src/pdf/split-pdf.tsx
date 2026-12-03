@@ -273,7 +273,7 @@ export class SplitPdf extends React.Component {
                             </div>
                         </div>
                     </div>
-                    <div id="action-description">
+                    <div id="action-description" style={{ marginBottom: '10px' }}>
                         <p>
                             This sample demonstrates how to split the pages of a PDF into multiple PDF documents.
                         </p>

@@ -24,9 +24,12 @@ export async function addHeadersAndFooters() {
     await presentation.save('HeaderFooter.pptx');
 }
 export default class HeaderAndFooter extends SampleBase {
-    generate = () => {
-        void addHeadersAndFooters();
-    };
+    constructor() {
+        super(...arguments);
+        this.generate = () => {
+            void addHeadersAndFooters();
+        };
+    }
     render() {
         return (<div>
                 <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

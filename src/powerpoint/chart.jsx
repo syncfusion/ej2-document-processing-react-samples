@@ -60,9 +60,12 @@ export async function createPresentationWithChart() {
     await presentation.save('Chart.pptx');
 }
 export default class Chart extends SampleBase {
-    generate = () => {
-        void createPresentationWithChart();
-    };
+    constructor() {
+        super(...arguments);
+        this.generate = () => {
+            void createPresentationWithChart();
+        };
+    }
     render() {
         return (<div>
                 <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

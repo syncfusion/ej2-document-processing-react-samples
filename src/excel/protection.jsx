@@ -45,10 +45,13 @@ export function generateProtection(type) {
     downloadWorkbook(workbook, 'SheetProtection.xlsx');
 }
 export class Protection extends SampleBase {
-    state = { type: 'sheet' };
-    generate = () => {
-        generateProtection(this.state.type);
-    };
+    constructor() {
+        super(...arguments);
+        this.state = { type: 'sheet' };
+        this.generate = () => {
+            generateProtection(this.state.type);
+        };
+    }
     render() {
         return (<div>
                 <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

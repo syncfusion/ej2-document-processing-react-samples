@@ -116,7 +116,7 @@ var DefaultFunctional = function () {
                                     React.createElement("td", { align: "left" },
                                         React.createElement("br", null),
                                         React.createElement(ej2_react_buttons_1.ButtonComponent, { id: "successbtn", cssClass: "e-btn", content: "Generate PDF", style: { width: '150px', textTransform: 'capitalize' }, onClick: createPDF }))))))))),
-        React.createElement("div", { id: "action-description" },
+        React.createElement("div", { id: "action-description", style: { marginBottom: '10px' } },
             React.createElement("p", null, "This sample demonstrates how to create a simple PDF document with text and images.")),
         React.createElement("div", { id: "description" },
             React.createElement("p", null, "This sample demonstrates the essential features of the Syncfusion JavaScript PDF Library for creating PDF documents programmatically. It showcases how to create a new PDF document, add pages, insert formatted text, include images, and save the document. This provides a foundation for building more complex documents such as reports, invoices, receipts, certificates, and forms."),

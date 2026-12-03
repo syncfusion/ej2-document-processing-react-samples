@@ -3,30 +3,33 @@ import * as React from 'react';
 import { ButtonComponent } from '@syncfusion/ej2-react-buttons';
 import { PdfDocument } from '@syncfusion/ej2-pdf';
 class RearrangePages extends React.Component {
-    // viewTemplate: download the original PDF template so users can inspect the source before modifying it.
-    viewTemplate = async () => {
-        try {
-            const bytes = await readFromPdfResources(templateUrl);
-            downloadBlob(new Blob([bytes.buffer], { type: 'application/pdf' }), 'SyncfusionBrochure.pdf');
-        }
-        catch (err) {
-            console.error('View Template failed:', err);
-        }
-    };
-    // rearrangePages: load the template into a PdfDocument, reorder pages by index, then save the result.
-    rearrangePages = async () => {
-        try {
-            const bytes = await readFromPdfResources(templateUrl);
-            const pdf = new PdfDocument(bytes);
-            // reorder pages: 3rd → 1st → 2nd
-            pdf.reorderPages([2, 0, 1]);
-            pdf.save(outputPdfName);
-            pdf.destroy();
-        }
-        catch (err) {
-            console.error('Rearrange Pages failed:', err);
-        }
-    };
+    constructor() {
+        super(...arguments);
+        // viewTemplate: download the original PDF template so users can inspect the source before modifying it.
+        this.viewTemplate = async () => {
+            try {
+                const bytes = await readFromPdfResources(templateUrl);
+                downloadBlob(new Blob([bytes.buffer], { type: 'application/pdf' }), 'SyncfusionBrochure.pdf');
+            }
+            catch (err) {
+                console.error('View Template failed:', err);
+            }
+        };
+        // rearrangePages: load the template into a PdfDocument, reorder pages by index, then save the result.
+        this.rearrangePages = async () => {
+            try {
+                const bytes = await readFromPdfResources(templateUrl);
+                const pdf = new PdfDocument(bytes);
+                // reorder pages: 3rd → 1st → 2nd
+                pdf.reorderPages([2, 0, 1]);
+                pdf.save(outputPdfName);
+                pdf.destroy();
+            }
+            catch (err) {
+                console.error('Rearrange Pages failed:', err);
+            }
+        };
+    }
     render() {
         return (<div>
                 <div className="control-section">
@@ -56,7 +59,7 @@ class RearrangePages extends React.Component {
                         </div>
                     </div>
                 </div>
-                <div id="action-description" style={{ marginTop: '10px' }}>
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     <p>This sample demonstrates how to rearrange pages from an existing PDF document to make the document meaningful.</p>
                 </div>
                 <div id="description">

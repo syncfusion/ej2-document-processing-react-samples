@@ -256,7 +256,7 @@ export class PageSettings extends React.Component {
                 <div className="actions">
                     <ButtonComponent content="Generate PDF" onClick={this.createPdf} />
                 </div>
-                <div id="action-description">
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     <p>
                         This sample demonstrates adding pages with different settings such as rotation, orientation and page size.
                     </p>

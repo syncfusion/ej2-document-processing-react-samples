@@ -82,18 +82,21 @@ export async function generateTables(customStyle) {
     downloadBytes(await workbook.save(), 'Tables.xlsx');
 }
 export class Tables extends SampleBase {
-    state = { customStyle: false, error: '', generating: false };
-    generate = () => {
-        if (this.state.generating) {
-            return;
-        }
-        this.setState({ error: '', generating: true });
-        generateTables(this.state.customStyle).catch((error) => {
-            this.setState({ error: error instanceof Error ? error.message : 'Unable to generate the Excel workbook.' });
-        }).then(() => {
-            this.setState({ generating: false });
-        });
-    };
+    constructor() {
+        super(...arguments);
+        this.state = { customStyle: false, error: '', generating: false };
+        this.generate = () => {
+            if (this.state.generating) {
+                return;
+            }
+            this.setState({ error: '', generating: true });
+            generateTables(this.state.customStyle).catch((error) => {
+                this.setState({ error: error instanceof Error ? error.message : 'Unable to generate the Excel workbook.' });
+            }).then(() => {
+                this.setState({ generating: false });
+            });
+        };
+    }
     render() {
         return (<div>
                 <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

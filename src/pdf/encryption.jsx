@@ -2,11 +2,105 @@ import * as React from 'react';
 import { ButtonComponent } from '@syncfusion/ej2-react-buttons';
 import { PdfDocument, PdfPageSettings, PdfMargins, PdfBrush, PdfFontFamily, PdfFontStyle, PdfEncryptionType } from '@syncfusion/ej2-pdf';
 export class Encryption extends React.Component {
-    userPasswordRef = React.createRef();
-    ownerPasswordRef = React.createRef();
-    encryptBtnRef = React.createRef();
     constructor(props) {
         super(props);
+        this.userPasswordRef = React.createRef();
+        this.ownerPasswordRef = React.createRef();
+        this.encryptBtnRef = React.createRef();
+        this.handleEncryptionTypeChange = (e) => {
+            this.setState({ encryptionType: e.target.value });
+        };
+        this.handleUserPasswordChange = (e) => {
+            this.setState({ userPassword: e.target.value });
+        };
+        this.handleOwnerPasswordChange = (e) => {
+            this.setState({ ownerPassword: e.target.value });
+        };
+        this.readFromPdfResources = async (fileName) => {
+            const res = await fetch(fileName);
+            if (!res.ok)
+                throw new Error(`Failed to fetch ${fileName}: ${res.status} ${res.statusText}`);
+            const buf = await res.arrayBuffer();
+            return new Uint8Array(buf);
+        };
+        this.encryptPdf = async () => {
+            const { encryptionType, userPassword, ownerPassword } = this.state;
+            try {
+                // Create PDF document
+                const pdf = new PdfDocument();
+                const settings = new PdfPageSettings({ margins: new PdfMargins(0) });
+                const page = pdf.addPage(settings);
+                const graphics = page.graphics;
+                // Set up fonts and brushes
+                const black = new PdfBrush({ r: 0, g: 0, b: 0 });
+                const font = pdf.embedFont(PdfFontFamily.timesRoman, 14, PdfFontStyle.bold);
+                const smallFont = pdf.embedFont(PdfFontFamily.timesRoman, 11, PdfFontStyle.bold);
+                // Map encryption type to PdfEncryptionType enum
+                let encType = PdfEncryptionType.aesBit128;
+                switch (encryptionType) {
+                    case "40_RC4":
+                        encType = PdfEncryptionType.rc4Bit40;
+                        break;
+                    case "128_RC4":
+                        encType = PdfEncryptionType.rc4Bit128;
+                        break;
+                    case "128_AES":
+                        encType = PdfEncryptionType.aesBit128;
+                        break;
+                    case "256_AES":
+                        encType = PdfEncryptionType.aesBit256Rev5;
+                        break;
+                    case "256_AES_Revision_6":
+                        encType = PdfEncryptionType.aesBit256Rev6;
+                        break;
+                }
+                // Set security with setSecurity method
+                pdf.setSecurity({
+                    userPassword: userPassword,
+                    ownerPassword: ownerPassword,
+                    encryptionType: encType
+                });
+                // Extract key size and algorithm from encryption type
+                let keySize = '';
+                let algorithm = '';
+                if (encryptionType) {
+                    // Extract key size: 40, 128, or 256
+                    const keySizeMatch = encryptionType.match(/(\d+)/);
+                    keySize = keySizeMatch ? keySizeMatch[1] : '';
+                    // Extract algorithm: RC4 or AES
+                    if (encryptionType.includes('RC4')) {
+                        algorithm = 'RC4';
+                    }
+                    else if (encryptionType.includes('AES')) {
+                        algorithm = 'AES';
+                    }
+                }
+                // Create content text
+                const text = "Security options:\n\n" +
+                    `KeySize: ${keySize}\n\n` +
+                    `Encryption Algorithm: ${algorithm}\n\n` +
+                    `Owner Password: ${ownerPassword}\n\n` +
+                    `Permissions: Print, FullQualityPrint\n\n` +
+                    `User Password: ${userPassword}`;
+                // Draw text on page
+                graphics.drawString("Document is Encrypted with following settings", font, { x: 10, y: 20, width: 500, height: 100 }, black);
+                graphics.drawString(text, smallFont, { x: 40, y: 80, width: 500, height: 400 }, black);
+                // Save and download PDF
+                pdf.save('Secure.pdf');
+                pdf.destroy();
+                this.showNote('PDF encrypted and downloaded successfully!');
+            }
+            catch (error) {
+                this.showNote(error instanceof Error ? error.message : 'An error occurred during encryption');
+            }
+        };
+        this.showNote = (msg) => {
+            this.setState({ noteMessage: msg, showNote: true });
+            setTimeout(() => this.hideNote(), 5000);
+        };
+        this.hideNote = () => {
+            this.setState({ showNote: false });
+        };
         this.state = {
             encryptionType: '128_AES',
             userPassword: 'password',
@@ -15,100 +109,6 @@ export class Encryption extends React.Component {
             showNote: false
         };
     }
-    handleEncryptionTypeChange = (e) => {
-        this.setState({ encryptionType: e.target.value });
-    };
-    handleUserPasswordChange = (e) => {
-        this.setState({ userPassword: e.target.value });
-    };
-    handleOwnerPasswordChange = (e) => {
-        this.setState({ ownerPassword: e.target.value });
-    };
-    readFromPdfResources = async (fileName) => {
-        const res = await fetch(fileName);
-        if (!res.ok)
-            throw new Error(`Failed to fetch ${fileName}: ${res.status} ${res.statusText}`);
-        const buf = await res.arrayBuffer();
-        return new Uint8Array(buf);
-    };
-    encryptPdf = async () => {
-        const { encryptionType, userPassword, ownerPassword } = this.state;
-        try {
-            // Create PDF document
-            const pdf = new PdfDocument();
-            const settings = new PdfPageSettings({ margins: new PdfMargins(0) });
-            const page = pdf.addPage(settings);
-            const graphics = page.graphics;
-            // Set up fonts and brushes
-            const black = new PdfBrush({ r: 0, g: 0, b: 0 });
-            const font = pdf.embedFont(PdfFontFamily.timesRoman, 14, PdfFontStyle.bold);
-            const smallFont = pdf.embedFont(PdfFontFamily.timesRoman, 11, PdfFontStyle.bold);
-            // Map encryption type to PdfEncryptionType enum
-            let encType = PdfEncryptionType.aesBit128;
-            switch (encryptionType) {
-                case "40_RC4":
-                    encType = PdfEncryptionType.rc4Bit40;
-                    break;
-                case "128_RC4":
-                    encType = PdfEncryptionType.rc4Bit128;
-                    break;
-                case "128_AES":
-                    encType = PdfEncryptionType.aesBit128;
-                    break;
-                case "256_AES":
-                    encType = PdfEncryptionType.aesBit256Rev5;
-                    break;
-                case "256_AES_Revision_6":
-                    encType = PdfEncryptionType.aesBit256Rev6;
-                    break;
-            }
-            // Set security with setSecurity method
-            pdf.setSecurity({
-                userPassword: userPassword,
-                ownerPassword: ownerPassword,
-                encryptionType: encType
-            });
-            // Extract key size and algorithm from encryption type
-            let keySize = '';
-            let algorithm = '';
-            if (encryptionType) {
-                // Extract key size: 40, 128, or 256
-                const keySizeMatch = encryptionType.match(/(\d+)/);
-                keySize = keySizeMatch ? keySizeMatch[1] : '';
-                // Extract algorithm: RC4 or AES
-                if (encryptionType.includes('RC4')) {
-                    algorithm = 'RC4';
-                }
-                else if (encryptionType.includes('AES')) {
-                    algorithm = 'AES';
-                }
-            }
-            // Create content text
-            const text = "Security options:\n\n" +
-                `KeySize: ${keySize}\n\n` +
-                `Encryption Algorithm: ${algorithm}\n\n` +
-                `Owner Password: ${ownerPassword}\n\n` +
-                `Permissions: Print, FullQualityPrint\n\n` +
-                `User Password: ${userPassword}`;
-            // Draw text on page
-            graphics.drawString("Document is Encrypted with following settings", font, { x: 10, y: 20, width: 500, height: 100 }, black);
-            graphics.drawString(text, smallFont, { x: 40, y: 80, width: 500, height: 400 }, black);
-            // Save and download PDF
-            pdf.save('Secure.pdf');
-            pdf.destroy();
-            this.showNote('PDF encrypted and downloaded successfully!');
-        }
-        catch (error) {
-            this.showNote(error instanceof Error ? error.message : 'An error occurred during encryption');
-        }
-    };
-    showNote = (msg) => {
-        this.setState({ noteMessage: msg, showNote: true });
-        setTimeout(() => this.hideNote(), 5000);
-    };
-    hideNote = () => {
-        this.setState({ showNote: false });
-    };
     render() {
         const { encryptionType, userPassword, ownerPassword, noteMessage, showNote } = this.state;
         return (<div>
@@ -276,7 +276,7 @@ export class Encryption extends React.Component {
                         </div>
                     </div>
 
-                    <div id="action-description">
+                    <div id="action-description" style={{ marginBottom: '10px' }}>
                         <p>
                             This sample demonstrates how to encrypt the PDF document with encryption standards like 40-bit RC4, 128-bit RC4, 128-bit AES, 256-bit AES Revision 6 (PDF 1.7 Extension Level 3) and advanced encryption standard 256-bit AES Revision 6 (PDF 2.0) to protect documents against unauthorized access.
                         </p>

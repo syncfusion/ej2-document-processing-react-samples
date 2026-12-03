@@ -70,7 +70,7 @@ const RearrangePagesFunctional: React.FC = () => {
                     </div>
                 </div>
             </div>
-            <div id="action-description" style={{ marginTop: '10px' }}>
+            <div id="action-description" style={{ marginBottom: '10px' }}>
                 <p>This sample demonstrates how to rearrange pages from an existing PDF document to make the document meaningful.</p>
             </div>
             <div id="description">
