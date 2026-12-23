@@ -35,7 +35,10 @@ const matchedCurrency: { [key: string]: string } = {
 loadCldr(numberingSystems, chinaCultureData, enCultureData, swissCultureDate, currencyData, deCultureData, arCultureData);
 L10n.load(Locale);
 setCulture('en');
-registerLicense('{SyncfusionJSLicensekey}');
+const licenseKey = '{SyncfusionJSLicensekey}';
+if (licenseKey && licenseKey !== '{SyncfusionJSLicensekey}') {
+  registerLicense(licenseKey);
+}
 
 /**
  * Mobile View.

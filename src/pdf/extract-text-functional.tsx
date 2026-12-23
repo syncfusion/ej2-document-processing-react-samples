@@ -81,7 +81,7 @@ const ExtractTextFunctional: React.FC = () => {
                     </div>
                 </div>
             </div>
-            <div id="action-description" style={{ marginTop: '10px' }}>
+            <div id="action-description" style={{ marginBottom: '10px' }}>
                 <p>This sample demonstrates <a href="https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/text-extraction">how to extract text from the PDF document</a>.</p>
             </div>
 

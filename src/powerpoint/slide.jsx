@@ -186,9 +186,12 @@ export async function createPresentationWithSlide() {
     await presentation.save('Slide.pptx');
 }
 export default class Slide extends SampleBase {
-    generate = () => {
-        void createPresentationWithSlide();
-    };
+    constructor() {
+        super(...arguments);
+        this.generate = () => {
+            void createPresentationWithSlide();
+        };
+    }
     render() {
         return (<div>
                 <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>
@@ -199,7 +202,7 @@ export default class Slide extends SampleBase {
                                     <tbody>
                                         <tr>
                                             <td>
-                                                Click the button to view a PowerPoint presentation generated with multiple slides. Please note that Microsoft PowerPoint viewer or its equivalent is required to view the resultant document.
+                                                Click the button to view a PowerPoint presentation generated using JavaScript PowerPoint library. Please note that Microsoft PowerPoint viewer or its equivalent is required to view the resultant document.
                                             </td>
                                         </tr>
                                     </tbody>

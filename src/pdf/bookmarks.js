@@ -109,7 +109,7 @@ var BookmarksClass = /** @class */ (function (_super) {
                                         React.createElement("td", { align: "left" },
                                             React.createElement("br", null),
                                             React.createElement(ej2_react_buttons_1.ButtonComponent, { id: "bookmarkbtn", cssClass: "e-btn", content: "Generate PDF", style: { width: '150px', textTransform: 'capitalize' }, onClick: this.createPDF }))))))))),
-            React.createElement("div", { id: "action-description" },
+            React.createElement("div", { id: "action-description", style: { marginBottom: '10px' } },
                 React.createElement("p", null, "This sample demonstrates how to add bookmark with the different style in the document. It is also possible to insert, remove, change text appearance, change destination and more from the PDF document.")),
             React.createElement("div", { id: "description" },
                 React.createElement("p", null, "This sample demonstrates the bookmark features of the Syncfusion JavaScript PDF Library. It showcases creating multi-level hierarchical bookmarks \u2014 with chapters, sections, and paragraphs \u2014 each with custom destinations to specific page locations and styled with different colors for visual organization. The sample demonstrates how to programmatically build a complete bookmark tree structure to enhance PDF navigation and document organization."),

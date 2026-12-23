@@ -40,9 +40,12 @@ export function generateDataValidation() {
     downloadWorkbook(workbook, 'DataValidation.xlsx');
 }
 export default class DataValidation extends SampleBase {
-    generate = () => {
-        void generateDataValidation();
-    };
+    constructor() {
+        super(...arguments);
+        this.generate = () => {
+            void generateDataValidation();
+        };
+    }
     render() {
         return (<div>
                 <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

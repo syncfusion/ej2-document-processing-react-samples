@@ -14,7 +14,7 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     function verb(n) { return function (v) { return step([n, v]); }; }
     function step(op) {
         if (f) throw new TypeError("Generator is already executing.");
-        while (_) try {
+        while (g && (g = 0, op[0] && (_ = 0)), _) try {
             if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
             if (y = 0, t) op = [op[0] & 2, t.value];
             switch (op[0]) {
@@ -100,7 +100,7 @@ var RtlTextFunctional = function () {
                 React.createElement("div", { id: "button-control" },
                     React.createElement("div", { className: "row" },
                         React.createElement(ej2_react_buttons_1.ButtonComponent, { id: "normalbtn", cssClass: "e-btn", content: "Generate PDF", style: { width: '150px', textTransform: 'capitalize' }, onClick: createPdf }))))),
-        React.createElement("div", { id: "action-description" },
+        React.createElement("div", { id: "action-description", style: { marginBottom: '10px' } },
             React.createElement("p", null, "This sample demonstrates drawing right-to-left language text in the PDF document. It is possible to draw RTL languages such as Arabic, Hebrew, Persian, Urdu and more.")),
         React.createElement("div", { id: "description" },
             React.createElement("p", null, "This sample demonstrates the comprehensive right-to-left (RTL) and multilingual text support of the Syncfusion JavaScript PDF Library. It showcases how to render RTL languages including Arabic, Hebrew, Persian, Urdu, and other languages with proper character shaping and directionality. The sample demonstrates Unicode text support and complex script rendering for creating globally accessible documents."),

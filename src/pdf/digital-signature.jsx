@@ -217,7 +217,7 @@ export class DigitalSignature extends React.Component {
                         </div>
                     </div>
                 </div>
-                <div id="action-description">
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     <p>This sample demonstrates how to digitally sign the PDF document with the PFX certificate file. It is possible to digitally sign with X509 certificates such as .pfx files with private keys.</p>
                 </div>
                 <div id="description">

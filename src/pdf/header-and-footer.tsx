@@ -5,7 +5,7 @@
 
 import * as React from 'react';
 import { ButtonComponent } from '@syncfusion/ej2-react-buttons';
-import { PdfBitmap, PdfBrush, PdfDocument, PdfFontFamily, PdfFontStyle, PdfPage, PdfPageTemplateElement, PdfPen, PdfStandardFont, PdfStringFormat, PdfTextAlignment, PdfVerticalAlignment, Rectangle } from '@syncfusion/ej2-pdf';
+import { PdfBitmap, PdfBrush, PdfDocument, PdfFontFamily, PdfFontStyle, PdfMargins, PdfPage, PdfPageSettings, PdfPageTemplateElement, PdfPen, PdfStandardFont, PdfStringFormat, PdfTextAlignment, PdfVerticalAlignment } from '@syncfusion/ej2-pdf';
 
 // Interface for parsed content lines with type and text
 interface ContentLine {
@@ -14,20 +14,6 @@ interface ContentLine {
 }
 
 /**
- * Retrieves the actual client bounds of a PDF page
- * @param page - The PDF page
- * @returns Rectangle with page boundaries
- */
-function getClientBounds(page: PdfPage): Rectangle {
-    const bounds: number[] = page._getActualBounds(page._pageSettings);
-    return {
-        x: bounds[0],
-        y: bounds[1],
-        width: bounds[2],
-        height: bounds[3]
-    };
-}
-/**
  * Fetches text content from a remote file
  * @param filePath - URL path to the text file
  * @returns Fetched text content
@@ -35,9 +21,7 @@ function getClientBounds(page: PdfPage): Rectangle {
 async function fetchTextContent(filePath: string): Promise<string> {
     const response: Response = await fetch(filePath, { cache: 'no-cache' });
     if (!response.ok) {
-        throw new Error(
-            `Failed to load text from ${filePath}: ${response.status} ${response.statusText}`
-        );
+        throw new Error(`Failed to load text from ${filePath}: ${response.status} ${response.statusText}`);
     }
     return response.text();
 }
@@ -50,9 +34,7 @@ async function fetchTextContent(filePath: string): Promise<string> {
 async function fetchImageAsUint8Array(imagePath: string): Promise<Uint8Array> {
     const response: Response = await fetch(imagePath, { cache: 'no-cache' });
     if (!response.ok) {
-        throw new Error(
-            `Failed to load image from ${imagePath}: ${response.status} ${response.statusText}`
-        );
+        throw new Error(`Failed to load image from ${imagePath}: ${response.status} ${response.statusText}`);
     }
     const arrayBuffer: ArrayBuffer = await response.arrayBuffer();
     return new Uint8Array(arrayBuffer);
@@ -68,7 +50,7 @@ function parsePages(content: string): ContentLine[][] {
         .split('[PAGE]')
         .map((part: string) => part.trim())
         .filter((part: string) => part.length > 0)
-        .map((part: string) => 
+        .map((part: string) =>
             part
                 .split(/\r?\n/)
                 .map((line: string) => line.trim())
@@ -91,12 +73,8 @@ export class HeaderAndFooter extends React.Component {
         const document: PdfDocument = new PdfDocument();
         try {
             // Fetch resources
-            const imageBytes: Uint8Array = await fetchImageAsUint8Array(
-                'https://document.syncfusion.com/content/pdf-resources/Organized_work.png'
-            );
-            const content: string = await fetchTextContent(
-                'https://document.syncfusion.com/content/pdf-resources/Organized_work.txt'
-            );
+            const imageBytes: Uint8Array = await fetchImageAsUint8Array('https://document.syncfusion.com/content/pdf-resources/Organized_work.png');
+            const content: string = await fetchTextContent('https://document.syncfusion.com/content/pdf-resources/Organized_work.txt');
 
             // Parse page sections
             const pageSections: ContentLine[][] = parsePages(content);
@@ -115,10 +93,12 @@ export class HeaderAndFooter extends React.Component {
                 language: 'en-us'
             });
 
-            // Initialize page properties
-            const firstPage: PdfPage = document.addPage();
-            const pageBounds: Rectangle = getClientBounds(firstPage);
-            const pageWidth: number = pageBounds.width;
+            // Initialize page properties using public APIs
+            const pageSettings: PdfPageSettings = new PdfPageSettings();
+            pageSettings.margins = new PdfMargins(40);
+            pageSettings.size = { width: 595, height: 842 };
+
+            const pageWidth: number = pageSettings.size.width - (pageSettings.margins.left + pageSettings.margins.right);
             const headerHeight: number = 72;
             const footerHeight: number = 42;
 
@@ -140,61 +120,26 @@ export class HeaderAndFooter extends React.Component {
             const checkpointPen = new PdfPen({ r: 35, g: 65, b: 110 }, 3);
 
             // Setup header template and formatting
-            const header = new PdfPageTemplateElement({
-                width: pageWidth,
-                height: headerHeight
-            });
-            const headerTitleFont = new PdfStandardFont(
-                PdfFontFamily.helvetica,
-                15,
-                PdfFontStyle.bold
-            );
-            const headerSubtitleFont = new PdfStandardFont(
-                PdfFontFamily.helvetica,
-                8
-            );
+            const header = new PdfPageTemplateElement({ width: pageWidth, height: headerHeight });
+            const headerTitleFont = new PdfStandardFont(PdfFontFamily.helvetica, 15, PdfFontStyle.bold);
+            const headerSubtitleFont = new PdfStandardFont(PdfFontFamily.helvetica, 8);
             const headerFormat = new PdfStringFormat();
             headerFormat.alignment = PdfTextAlignment.left;
             headerFormat.lineAlignment = PdfVerticalAlignment.middle;
 
             // Draw header background and content
-            header.graphics.drawRectangle(
-                { x: 0, y: 0, width: pageWidth, height: headerHeight },
-                navyBrush
-            );
-            header.graphics.drawRectangle(
-                { x: pageWidth - 112, y: 0, width: 112, height: headerHeight },
-                orangeBrush
-            );
-            header.graphics.drawImage(
-                new PdfBitmap(imageBytes),
-                { x: pageWidth - 91, y: 7, width: 58, height: 58 }
-            );
-            header.graphics.drawString(
-                'Effective Work Planning',
-                headerTitleFont,
-                { x: 28, y: 13, width: pageWidth - 165, height: 24 },
-                whiteBrush,
-                headerFormat
-            );
-            header.graphics.drawString(
-                'Strategies for Planning, Coordination, and Continuous Improvement',
-                headerSubtitleFont,
-                { x: 28, y: 39, width: pageWidth - 165, height: 15 },
-                subtitleBrush,
-                headerFormat
-            );
-            header.graphics.drawLine(
-                whitePen,
-                { x: 28, y: headerHeight - 8 },
-                { x: pageWidth - 135, y: headerHeight - 8 }
-            );
+            header.graphics.drawRectangle({ x: 0, y: 0, width: pageWidth, height: headerHeight }, navyBrush);
+            header.graphics.drawRectangle({ x: pageWidth - 112, y: 0, width: 112, height: headerHeight }, orangeBrush);
+            header.graphics.drawImage(new PdfBitmap(imageBytes), { x: pageWidth - 91, y: 7, width: 58, height: 58 });
+            header.graphics.drawString('Effective Work Planning', headerTitleFont, { x: 28, y: 13, width: pageWidth - 165, height: 24 }, whiteBrush, headerFormat);
+            header.graphics.drawString('Strategies for Planning, Coordination, and Continuous Improvement', headerSubtitleFont, { x: 28, y: 39, width: pageWidth - 165, height: 15 }, subtitleBrush, headerFormat);
+            header.graphics.drawLine(whitePen, { x: 28, y: headerHeight - 8 }, { x: pageWidth - 135, y: headerHeight - 8 });
             document.template.top = { template: header };
 
-            // Create pages for each section
-            const pages: PdfPage[] = [firstPage];
-            for (let index = 1; index < pageSections.length; index++) {
-                pages.push(document.addPage());
+            // Create all pages, including the first page, using public page settings
+            const pages: PdfPage[] = [];
+            for (let index: number = 0; index < pageSections.length; index++) {
+                pages.push(document.addPage(pageSettings));
             }
 
             // Define fonts for different content types
@@ -225,56 +170,25 @@ export class HeaderAndFooter extends React.Component {
                 const footerY = clientHeight - footerHeight;
 
                 // Page background
-                graphics.drawRectangle(
-                    { x: 0, y: 0, width: clientWidth, height: clientHeight },
-                    pageBrush
-                );
+                graphics.drawRectangle({ x: 0, y: 0, width: clientWidth, height: clientHeight }, pageBrush);
+
                 // Content area
-                graphics.drawRectangle(
-                    { x: 20, y: 12, width: clientWidth - 40, height: footerY - 18 },
-                    whiteBrush
-                );
+                graphics.drawRectangle({ x: 20, y: 12, width: clientWidth - 40, height: footerY - 18 }, whiteBrush);
+
                 // Side accent bar
-                graphics.drawRectangle(
-                    { x: 20, y: 12, width: 9, height: footerY - 18 },
-                    navyBrush
-                );
+                graphics.drawRectangle({ x: 20, y: 12, width: 9, height: footerY - 18 }, navyBrush);
+
                 // Page number badge
-                graphics.drawRectangle(
-                    { x: clientWidth - 76, y: 12, width: 56, height: 25 },
-                    orangeBrush
-                );
-                graphics.drawString(
-                    `0${pageIndex + 1}`,
-                    pageIndexFont,
-                    { x: clientWidth - 66, y: 16, width: 36, height: 15 },
-                    whiteBrush,
-                    leftFormat
-                );
+                graphics.drawRectangle({ x: clientWidth - 76, y: 12, width: 56, height: 25 }, orangeBrush);
+                graphics.drawString(`0${pageIndex + 1}`, pageIndexFont, { x: clientWidth - 66, y: 16, width: 36, height: 15 }, whiteBrush, leftFormat);
 
                 // Footer background
-                graphics.drawRectangle(
-                    { x: 0, y: footerY, width: clientWidth, height: footerHeight },
-                    navyBrush
-                );
-                graphics.drawRectangle(
-                    { x: 0, y: footerY, width: 10, height: footerHeight },
-                    orangeBrush
-                );
+                graphics.drawRectangle({ x: 0, y: footerY, width: clientWidth, height: footerHeight }, navyBrush);
+                graphics.drawRectangle({ x: 0, y: footerY, width: 10, height: footerHeight }, orangeBrush);
+
                 // Footer text
-                graphics.drawString(
-                    'Effective Work Planning',
-                    footerFont,
-                    { x: 25, y: footerY + 12, width: 190, height: 18 },
-                    whiteBrush
-                );
-                graphics.drawString(
-                    `Page ${pageIndex + 1} of ${pages.length}`,
-                    footerFont,
-                    { x: clientWidth - 125, y: footerY + 12, width: 100, height: 18 },
-                    whiteBrush,
-                    pageNumberFormat
-                );
+                graphics.drawString('Effective Work Planning', footerFont, { x: 25, y: footerY + 12, width: 190, height: 18 }, whiteBrush);
+                graphics.drawString(`Page ${pageIndex + 1} of ${pages.length}`, footerFont, { x: clientWidth - 125, y: footerY + 12, width: 100, height: 18 }, whiteBrush, pageNumberFormat);
             });
 
             // Populate pages with parsed content
@@ -285,17 +199,8 @@ export class HeaderAndFooter extends React.Component {
                 let y = 24;
 
                 // Draw section header
-                currentPage.graphics.drawRectangle(
-                    { x: contentX, y: y, width: 92, height: 18 },
-                    orangeBrush
-                );
-                currentPage.graphics.drawString(
-                    `SECTION ${pageIndex + 1}`,
-                    sectionFont,
-                    { x: contentX + 8, y: y + 3, width: 76, height: 12 },
-                    whiteBrush,
-                    leftFormat
-                );
+                currentPage.graphics.drawRectangle({ x: contentX, y: y, width: 92, height: 18 }, orangeBrush);
+                currentPage.graphics.drawString(`SECTION ${pageIndex + 1}`, sectionFont, { x: contentX + 8, y: y + 3, width: 76, height: 12 }, whiteBrush, leftFormat);
                 y += 31;
 
                 // Process each line in the section
@@ -356,68 +261,27 @@ export class HeaderAndFooter extends React.Component {
                     // Render content with styling based on type
                     if (line.type === 'HEADING') {
                         // Heading with left accent bar
-                        currentPage.graphics.drawRectangle(
-                            { x: contentX, y: y + 2, width: 4, height: height - 4 },
-                            orangeBrush
-                        );
-                        currentPage.graphics.drawString(
-                            line.text,
-                            font,
-                            { x: contentX + 12, y: y, width: contentWidth - 12, height: height },
-                            brush,
-                            format
-                        );
+                        currentPage.graphics.drawRectangle({ x: contentX, y: y + 2, width: 4, height: height - 4 }, orangeBrush);
+                        currentPage.graphics.drawString(line.text, font, { x: contentX + 12, y: y, width: contentWidth - 12, height: height }, brush, format);
                     } else if (line.type === 'CHECKPOINT') {
                         // Checkpoint with background and left border
-                        currentPage.graphics.drawRectangle(
-                            { x: contentX, y: y, width: contentWidth, height: height },
-                            lightBlueBrush
-                        );
-                        currentPage.graphics.drawLine(
-                            checkpointPen,
-                            { x: contentX, y: y },
-                            { x: contentX, y: y + height }
-                        );
-                        currentPage.graphics.drawString(
-                            line.text,
-                            font,
-                            { x: contentX + 13, y: y + 6, width: contentWidth - 26, height: height - 12 },
-                            brush,
-                            format
-                        );
+                        currentPage.graphics.drawRectangle({ x: contentX, y: y, width: contentWidth, height: height }, lightBlueBrush);
+                        currentPage.graphics.drawLine(checkpointPen, { x: contentX, y: y }, { x: contentX, y: y + height });
+                        currentPage.graphics.drawString(line.text, font, { x: contentX + 13, y: y + 6, width: contentWidth - 26, height: height - 12 }, brush, format);
                     } else if (line.type === 'BOLD') {
                         // Bold text with highlight background
-                        currentPage.graphics.drawRectangle(
-                            { x: contentX, y: y, width: contentWidth, height: height },
-                            highlightBrush
-                        );
-                        currentPage.graphics.drawString(
-                            line.text,
-                            font,
-                            { x: contentX + 11, y: y + 4, width: contentWidth - 22, height: height - 8 },
-                            brush,
-                            format
-                        );
+                        currentPage.graphics.drawRectangle({ x: contentX, y: y, width: contentWidth, height: height }, highlightBrush);
+                        currentPage.graphics.drawString(line.text, font, { x: contentX + 11, y: y + 4, width: contentWidth - 22, height: height - 8 }, brush, format);
                     } else {
                         // Regular text without background
-                        currentPage.graphics.drawString(
-                            line.text,
-                            font,
-                            { x: contentX, y: y, width: contentWidth, height: height },
-                            brush,
-                            format
-                        );
+                        currentPage.graphics.drawString(line.text, font, { x: contentX, y: y, width: contentWidth, height: height }, brush, format);
                     }
                     y += height + spacing;
                 });
 
                 // Draw content separator line
                 const separatorY = currentPage.graphics.clientSize.height - footerHeight - 18;
-                currentPage.graphics.drawLine(
-                    bluePen,
-                    { x: contentX, y: separatorY },
-                    { x: currentPage.graphics.clientSize.width - 47, y: separatorY }
-                );
+                currentPage.graphics.drawLine(bluePen, { x: contentX, y: separatorY }, { x: currentPage.graphics.clientSize.width - 47, y: separatorY });
             });
 
             // Save the generated PDF
@@ -470,7 +334,7 @@ export class HeaderAndFooter extends React.Component {
                         </div>
                     </div>
                 </div>
-                <div id="action-description">
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     <p>
                         This sample demonstrates adding headers and footers with images, text, and shapes in all pages of the document.
                     </p>

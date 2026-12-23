@@ -32,9 +32,12 @@ function downloadTemplate(url, fileName) {
         .catch((err) => { console.error('View Template failed:', err); });
 }
 export default class HtmlToWord extends SampleBase {
-    generate = () => {
-        generate();
-    };
+    constructor() {
+        super(...arguments);
+        this.generate = () => {
+            generate();
+        };
+    }
     render() {
         return (<div>
             <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

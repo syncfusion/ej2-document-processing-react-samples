@@ -33,7 +33,7 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     function verb(n) { return function (v) { return step([n, v]); }; }
     function step(op) {
         if (f) throw new TypeError("Generator is already executing.");
-        while (_) try {
+        while (g && (g = 0, op[0] && (_ = 0)), _) try {
             if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
             if (y = 0, t) op = [op[0] & 2, t.value];
             switch (op[0]) {
@@ -59,20 +59,6 @@ exports.HeaderAndFooter = void 0;
 var React = require("react");
 var ej2_react_buttons_1 = require("@syncfusion/ej2-react-buttons");
 var ej2_pdf_1 = require("@syncfusion/ej2-pdf");
-/**
- * Retrieves the actual client bounds of a PDF page
- * @param page - The PDF page
- * @returns Rectangle with page boundaries
- */
-function getClientBounds(page) {
-    var bounds = page._getActualBounds(page._pageSettings);
-    return {
-        x: bounds[0],
-        y: bounds[1],
-        width: bounds[2],
-        height: bounds[3]
-    };
-}
 /**
  * Fetches text content from a remote file
  * @param filePath - URL path to the text file
@@ -151,7 +137,7 @@ var HeaderAndFooter = /** @class */ (function (_super) {
          * Creates a PDF document with headers, footers, and formatted content
          */
         _this.createHeadersAndFooters = function () { return __awaiter(_this, void 0, void 0, function () {
-            var document, imageBytes, content, pageSections, firstPage, pageBounds, pageWidth_1, headerHeight, footerHeight_1, navyBrush_1, blueBrush_1, orangeBrush_1, pageBrush_1, whiteBrush_1, blackBrush_1, grayBrush_1, lightBlueBrush_1, highlightBrush_1, subtitleBrush, whitePen, bluePen_1, checkpointPen_1, header, headerTitleFont, headerSubtitleFont, headerFormat, pages_1, index, footerFont_1, sectionFont_1, bodyFont_1, boldFont_1, italicFont_1, underlineFont_1, pageTitleFont_1, headingFont_1, checkpointFont_1, pageIndexFont_1, pageNumberFormat_1, bodyFormat_1, leftFormat_1, error_1;
+            var document, imageBytes, content, pageSections, pageSettings, pageWidth_1, headerHeight, footerHeight_1, navyBrush_1, blueBrush_1, orangeBrush_1, pageBrush_1, whiteBrush_1, blackBrush_1, grayBrush_1, lightBlueBrush_1, highlightBrush_1, subtitleBrush, whitePen, bluePen_1, checkpointPen_1, header, headerTitleFont, headerSubtitleFont, headerFormat, pages_1, index, footerFont_1, sectionFont_1, bodyFont_1, boldFont_1, italicFont_1, underlineFont_1, pageTitleFont_1, headingFont_1, checkpointFont_1, pageIndexFont_1, pageNumberFormat_1, bodyFormat_1, leftFormat_1, error_1;
             return __generator(this, function (_a) {
                 switch (_a.label) {
                     case 0:
@@ -179,9 +165,10 @@ var HeaderAndFooter = /** @class */ (function (_super) {
                             producer: 'PDF Document Generator',
                             language: 'en-us'
                         });
-                        firstPage = document.addPage();
-                        pageBounds = getClientBounds(firstPage);
-                        pageWidth_1 = pageBounds.width;
+                        pageSettings = new ej2_pdf_1.PdfPageSettings();
+                        pageSettings.margins = new ej2_pdf_1.PdfMargins(40);
+                        pageSettings.size = { width: 595, height: 842 };
+                        pageWidth_1 = pageSettings.size.width - (pageSettings.margins.left + pageSettings.margins.right);
                         headerHeight = 72;
                         footerHeight_1 = 42;
                         navyBrush_1 = new ej2_pdf_1.PdfBrush({ r: 28, g: 53, b: 86 });
@@ -197,10 +184,7 @@ var HeaderAndFooter = /** @class */ (function (_super) {
                         whitePen = new ej2_pdf_1.PdfPen({ r: 255, g: 255, b: 255 }, 1);
                         bluePen_1 = new ej2_pdf_1.PdfPen({ r: 35, g: 65, b: 110 }, 1);
                         checkpointPen_1 = new ej2_pdf_1.PdfPen({ r: 35, g: 65, b: 110 }, 3);
-                        header = new ej2_pdf_1.PdfPageTemplateElement({
-                            width: pageWidth_1,
-                            height: headerHeight
-                        });
+                        header = new ej2_pdf_1.PdfPageTemplateElement({ width: pageWidth_1, height: headerHeight });
                         headerTitleFont = new ej2_pdf_1.PdfStandardFont(ej2_pdf_1.PdfFontFamily.helvetica, 15, ej2_pdf_1.PdfFontStyle.bold);
                         headerSubtitleFont = new ej2_pdf_1.PdfStandardFont(ej2_pdf_1.PdfFontFamily.helvetica, 8);
                         headerFormat = new ej2_pdf_1.PdfStringFormat();
@@ -214,9 +198,9 @@ var HeaderAndFooter = /** @class */ (function (_super) {
                         header.graphics.drawString('Strategies for Planning, Coordination, and Continuous Improvement', headerSubtitleFont, { x: 28, y: 39, width: pageWidth_1 - 165, height: 15 }, subtitleBrush, headerFormat);
                         header.graphics.drawLine(whitePen, { x: 28, y: headerHeight - 8 }, { x: pageWidth_1 - 135, y: headerHeight - 8 });
                         document.template.top = { template: header };
-                        pages_1 = [firstPage];
-                        for (index = 1; index < pageSections.length; index++) {
-                            pages_1.push(document.addPage());
+                        pages_1 = [];
+                        for (index = 0; index < pageSections.length; index++) {
+                            pages_1.push(document.addPage(pageSettings));
                         }
                         footerFont_1 = new ej2_pdf_1.PdfStandardFont(ej2_pdf_1.PdfFontFamily.helvetica, 8);
                         sectionFont_1 = new ej2_pdf_1.PdfStandardFont(ej2_pdf_1.PdfFontFamily.helvetica, 8, ej2_pdf_1.PdfFontStyle.bold);
@@ -382,7 +366,7 @@ var HeaderAndFooter = /** @class */ (function (_super) {
                                                     width: '260px',
                                                     textTransform: 'capitalize'
                                                 } }, "Create Headers and Footers"))))))))),
-            React.createElement("div", { id: "action-description" },
+            React.createElement("div", { id: "action-description", style: { marginBottom: '10px' } },
                 React.createElement("p", null, "This sample demonstrates adding headers and footers with images, text, and shapes in all pages of the document.")),
             React.createElement("div", { id: "description" },
                 React.createElement("p", null, "This sample demonstrates the comprehensive header and footer features of the Syncfusion JavaScript PDF Library. It showcases how to add headers and footers to all pages of PDF documents with various content types including text, images, and shapes. The sample demonstrates composite fields for page numbering, total page count, and dynamic content that updates automatically across all document pages."),

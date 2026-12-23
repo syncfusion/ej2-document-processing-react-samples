@@ -160,9 +160,12 @@ async function generateForms() {
     doc.save('Forms.docx');
 }
 export default class Forms extends SampleBase {
-    generate = () => {
-        generateForms();
-    };
+    constructor() {
+        super(...arguments);
+        this.generate = () => {
+            generateForms();
+        };
+    }
     render() {
         return (<div>
             <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

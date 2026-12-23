@@ -55,9 +55,12 @@ async function generate() {
     doc.save('EditEquation.docx');
 }
 export default class EditEquation extends SampleBase {
-    generate = () => {
-        generate();
-    };
+    constructor() {
+        super(...arguments);
+        this.generate = () => {
+            generate();
+        };
+    }
     render() {
         return (<div>
             <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

@@ -82,7 +82,7 @@ var LayersFunctional = function () {
                                                 width: '150px',
                                                 textTransform: 'capitalize'
                                             }, onClick: generatePDF }))))))))),
-        React.createElement("div", { id: "action-description" },
+        React.createElement("div", { id: "action-description", style: { marginBottom: '10px' } },
             React.createElement("p", null,
                 "This sample demonstrates adding layers (Optional Content Group) with different shapes in the PDF document. The ",
                 React.createElement("a", { href: "https://www.syncfusion.com/document-sdk/javascript-pdf-library", target: "_blank", rel: "noopener", style: { textDecoration: "none" } }, "JavaScript PDF Library"),

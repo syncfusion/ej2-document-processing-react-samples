@@ -331,7 +331,7 @@ const BulletsAndListsFunctional: React.FC = () => {
                 </div>
             </div>
 
-            <div id="action-description">
+            <div id="action-description" style={{ marginBottom: '10px' }}>
                 <p>
                     This sample demonstrates how to list the content in{' '}
                     <a href="https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/lists">

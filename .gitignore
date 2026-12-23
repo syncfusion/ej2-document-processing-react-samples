@@ -1,0 +1,15 @@
+.npmrc
+.vscode/
+dist/
+public/
+typings/
+coverage/
+node_modules/
+spec/**/*.js
+src/**/*.js
+demo/**/*.js
+src/**/*.d.ts
+spec/**/*.d.ts
+styles/**/*.css
+api/
+test-report/

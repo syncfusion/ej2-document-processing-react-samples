@@ -46,9 +46,12 @@ function generateBookmarks() {
     doc.save('Bookmarks.docx');
 }
 export default class Bookmarks extends SampleBase {
-    generate = () => {
-        generateBookmarks();
-    };
+    constructor() {
+        super(...arguments);
+        this.generate = () => {
+            generateBookmarks();
+        };
+    }
     render() {
         return (<div>
             <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

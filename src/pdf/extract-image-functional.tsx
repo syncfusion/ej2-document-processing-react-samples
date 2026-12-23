@@ -118,7 +118,7 @@ const ExtractImageFunctional: React.FC = () => {
                     </div>
                 </div>
             </div>
-            <div id="action-description" style={{ marginTop: '10px' }}>
+            <div id="action-description" style={{ marginBottom: '10px' }}>
                 <p>
                     This sample demonstrates how to extract images from the PDF document. The extracted images can be saved into any
                     raster image format.

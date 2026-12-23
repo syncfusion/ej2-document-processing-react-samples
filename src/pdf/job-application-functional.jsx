@@ -270,7 +270,7 @@ const JobApplicationFunctional = () => {
                     </tbody>
                 </table>
             </div>
-            <div id="action-description" style={{ marginTop: '10px' }}>
+            <div id="action-description" style={{ marginBottom: '10px' }}>
                 This sample demonstrates the creation of a job application form from the scratch using
                 <a href="https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/formfields"> form fields.</a>
                 The user can fill the online job application, then download as a PDF.

@@ -125,9 +125,12 @@ export function generateColumnChart() {
     downloadWorkbook(workbook, 'ColumnChart.xlsx');
 }
 export default class ColumnChart extends SampleBase {
-    generate = () => {
-        void generateColumnChart();
-    };
+    constructor() {
+        super(...arguments);
+        this.generate = () => {
+            void generateColumnChart();
+        };
+    }
     render() {
         return (<div>
                 <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

@@ -21,10 +21,13 @@ async function generate(latex) {
     doc.save('CreateEquationLaTeX.docx');
 }
 export default class CreateLatex extends SampleBase {
-    inputRef = React.createRef();
-    generate = () => {
-        generate(this.inputRef.current ? this.inputRef.current.value : '').catch((err) => { console.error('Generate DOCX failed:', err); });
-    };
+    constructor() {
+        super(...arguments);
+        this.inputRef = React.createRef();
+        this.generate = () => {
+            generate(this.inputRef.current ? this.inputRef.current.value : '').catch((err) => { console.error('Generate DOCX failed:', err); });
+        };
+    }
     render() {
         return (<div>
             <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

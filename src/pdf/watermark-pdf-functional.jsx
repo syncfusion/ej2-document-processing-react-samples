@@ -312,7 +312,7 @@ const WatermarkPdfFunctional = () => {
                             Library Overview</a></li>
                     </ul>
                 </div>
-                <div id="action-description">
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     <p>This sample demonstrates how to stamp an existing PDF document using text. The <a href="https://www.syncfusion.com/document-sdk/javascript-pdf-library" target="_blank" rel="noopener" style={{ textDecoration: "none" }}>JavaScript PDF Library</a> supports both stamp or watermark with text and images in the PDF document.</p>
                 </div>
             </div>

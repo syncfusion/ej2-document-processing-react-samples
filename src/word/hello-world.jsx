@@ -219,9 +219,12 @@ async function generateHelloWorld() {
     doc.save('HelloWorld.docx');
 }
 export default class HelloWorld extends SampleBase {
-    generate = async () => {
-        await generateHelloWorld();
-    };
+    constructor() {
+        super(...arguments);
+        this.generate = async () => {
+            await generateHelloWorld();
+        };
+    }
     render() {
         return (<div>
                 <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

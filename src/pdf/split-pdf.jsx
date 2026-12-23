@@ -7,6 +7,45 @@ import { NumericTextBox } from '@syncfusion/ej2-inputs';
 const DEFAULT_PDF_NAME = 'pdf-succinctly.pdf';
 const DEFAULT_PDF_URL = 'https://cdn.syncfusion.com/content/pdf-resources/pdf-succinctly.pdf';
 export class SplitPdf extends React.Component {
+    constructor() {
+        super(...arguments);
+        // splitPdf: orchestrates reading the PDF, selecting split strategy and saving each part.
+        this.splitPdf = async () => {
+            const bytes = await this.getInputPdfBytes();
+            const pdf = new PdfDocument(bytes);
+            // Attach library split event to receive each produced part and save it.
+            pdf.splitEvent = (_, args) => {
+                const part = new PdfDocument(args.pdfData);
+                part.save(`SplittedDoc_${args.index + 1}.pdf`);
+                part.destroy();
+            };
+            const total = pdf.pageCount;
+            // Fixed range option: validate and split by the provided from/to pages.
+            if (document.getElementById('fixedRange').checked) {
+                const from = this.controlInt('fromPage', '1');
+                const to = this.controlInt('toPage', '1');
+                if (isNaN(from) || isNaN(to) || from < 1 || to < from || to > total) {
+                    alert(`Please enter a valid page range between 1 and ${total}.`);
+                    pdf.destroy();
+                    return;
+                }
+                pdf.splitByPageRanges([[from - 1, to - 1]]);
+            }
+            // File count option: compute balanced ranges and split accordingly.
+            if (document.getElementById('fileCount').checked) {
+                const count = Math.max(1, this.controlInt('fileCountInput', '2'));
+                const ranges = this.buildRangesForFileCount(total, count);
+                pdf.splitByPageRanges(ranges);
+            }
+            // Page count option: split by fixed number of pages per output file.
+            if (document.getElementById('pageCount').checked) {
+                const per = Math.max(1, this.controlInt('pagesPerFileInput', '1'));
+                pdf.splitByFixedNumber(per);
+            }
+            // Cleanup main document after splitting.
+            pdf.destroy();
+        };
+    }
     // Lifecycle: initialize UI handlers when component mounts.
     componentDidMount() {
         this.initUI();
@@ -79,42 +118,6 @@ export class SplitPdf extends React.Component {
         }
         return ranges;
     }
-    // splitPdf: orchestrates reading the PDF, selecting split strategy and saving each part.
-    splitPdf = async () => {
-        const bytes = await this.getInputPdfBytes();
-        const pdf = new PdfDocument(bytes);
-        // Attach library split event to receive each produced part and save it.
-        pdf.splitEvent = (_, args) => {
-            const part = new PdfDocument(args.pdfData);
-            part.save(`SplittedDoc_${args.index + 1}.pdf`);
-            part.destroy();
-        };
-        const total = pdf.pageCount;
-        // Fixed range option: validate and split by the provided from/to pages.
-        if (document.getElementById('fixedRange').checked) {
-            const from = this.controlInt('fromPage', '1');
-            const to = this.controlInt('toPage', '1');
-            if (isNaN(from) || isNaN(to) || from < 1 || to < from || to > total) {
-                alert(`Please enter a valid page range between 1 and ${total}.`);
-                pdf.destroy();
-                return;
-            }
-            pdf.splitByPageRanges([[from - 1, to - 1]]);
-        }
-        // File count option: compute balanced ranges and split accordingly.
-        if (document.getElementById('fileCount').checked) {
-            const count = Math.max(1, this.controlInt('fileCountInput', '2'));
-            const ranges = this.buildRangesForFileCount(total, count);
-            pdf.splitByPageRanges(ranges);
-        }
-        // Page count option: split by fixed number of pages per output file.
-        if (document.getElementById('pageCount').checked) {
-            const per = Math.max(1, this.controlInt('pagesPerFileInput', '1'));
-            pdf.splitByFixedNumber(per);
-        }
-        // Cleanup main document after splitting.
-        pdf.destroy();
-    };
     render() {
         return (<>
                 <style>{`
@@ -266,7 +269,7 @@ export class SplitPdf extends React.Component {
                             </div>
                         </div>
                     </div>
-                    <div id="action-description">
+                    <div id="action-description" style={{ marginBottom: '10px' }}>
                         <p>
                             This sample demonstrates how to split the pages of a PDF into multiple PDF documents.
                         </p>

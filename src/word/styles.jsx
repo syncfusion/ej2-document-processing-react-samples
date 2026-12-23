@@ -44,10 +44,13 @@ function generateStyles(builtIn) {
     doc.save('Styles.docx');
 }
 export default class Styles extends SampleBase {
-    state = { builtIn: true };
-    generate = () => {
-        generateStyles(this.state.builtIn);
-    };
+    constructor() {
+        super(...arguments);
+        this.state = { builtIn: true };
+        this.generate = () => {
+            generateStyles(this.state.builtIn);
+        };
+    }
     render() {
         return (<div>
                 <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

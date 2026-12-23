@@ -31,9 +31,12 @@ async function generateImageInsertion() {
     doc.save('ImageInsertion.docx');
 }
 export default class ImageInsertion extends SampleBase {
-    generate = () => {
-        void generateImageInsertion();
-    };
+    constructor() {
+        super(...arguments);
+        this.generate = () => {
+            void generateImageInsertion();
+        };
+    }
     render() {
         return (<div>
                 <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

@@ -55,6 +55,22 @@ export async function findAndReplace(findUsing, findText, replaceText, findRegex
 export default class FindAndReplace extends SampleBase {
     constructor(props) {
         super(props);
+        this.handleFindUsingChange = (e) => {
+            const selectedValue = e.target.value;
+            this.setState({
+                findUsing: selectedValue,
+                matchCase: false,
+                matchWholeWord: false,
+                replaceFirst: false,
+            });
+        };
+        this.handleViewTemplate = () => {
+            downloadTemplate(inputTemplateUrl, 'FindAndReplaceInput.pptx');
+        };
+        this.handleReplace = () => {
+            const { findUsing, findText, replaceText, findRegex, replaceTextRegex, matchCase, matchWholeWord, replaceFirst, } = this.state;
+            void findAndReplace(findUsing, findText, replaceText, findRegex, replaceTextRegex, matchCase, matchWholeWord, replaceFirst);
+        };
         this.state = {
             findUsing: '0',
             findText: '{product}',
@@ -66,22 +82,6 @@ export default class FindAndReplace extends SampleBase {
             replaceFirst: false,
         };
     }
-    handleFindUsingChange = (e) => {
-        const selectedValue = e.target.value;
-        this.setState({
-            findUsing: selectedValue,
-            matchCase: false,
-            matchWholeWord: false,
-            replaceFirst: false,
-        });
-    };
-    handleViewTemplate = () => {
-        downloadTemplate(inputTemplateUrl, 'FindAndReplaceInput.pptx');
-    };
-    handleReplace = () => {
-        const { findUsing, findText, replaceText, findRegex, replaceTextRegex, matchCase, matchWholeWord, replaceFirst, } = this.state;
-        void findAndReplace(findUsing, findText, replaceText, findRegex, replaceTextRegex, matchCase, matchWholeWord, replaceFirst);
-    };
     render() {
         const isRegex = this.state.findUsing === '1';
         return (<div>

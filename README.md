@@ -1,18 +1,39 @@
-# document-processing-sdk-react-demos
+# ej2-document-processing-react-samples
 
-React sample demos showcasing the Syncfusion Document Libraries SDK.
+React sample demos showcasing the Syncfusion TypeScript PDF Library.
 
 ## Prerequisites
-
 - Node.js (v18 or later)
+- Gulp CLI
 
 ## To Run the Samples
 
-1. Install dependencies and start the local server:
+### Step 1: Install Dependencies
 
 ```bash
-npm install
-npx serve
+npm install --legacy-peer-deps
 ```
 
-2. Open http://localhost:3000 in your browser to view the demos.
+### Step 2: Start the Local Development Server
+
+```bash
+gulp serve
+```
+
+This command builds the samples and starts the local development server.
+
+### Step 3: Open the Samples in Your Browser
+
+Navigate to:
+
+```text
+http://localhost:3000
+```
+
+To open the default PDF Viewer sample directly:
+
+```text
+http://localhost:3000/#/tailwind3/pdfviewer/default
+```
+
+You can now explore and test the samples locally.

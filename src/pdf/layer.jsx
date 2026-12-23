@@ -5,62 +5,65 @@ import { PdfDocument, PdfPageSettings, PdfMargins, PdfBrush, PdfPen, PdfFontFami
 import { SampleBase } from '../common/sample-base';
 // LayersClass: sample component that generates a PDF demonstrating optional content layers.
 export class LayersClass extends SampleBase {
-    // Handler to create the PDF with multiple named layers and drawing operations.
-    generatePDF = () => {
-        const doc = new PdfDocument();
-        // Page settings: size and margins applied to the new page.
-        const settings = new PdfPageSettings();
-        settings.size = { width: 350, height: 300 };
-        settings.margins = new PdfMargins(0);
-        const page = doc.addPage(settings);
-        // Heading: draw title using a standard font and colored brush.
-        const font = new PdfStandardFont(PdfFontFamily.helvetica, 16);
-        const darkBlueBrush = new PdfBrush({ r: 0, g: 0, b: 139 });
-        page.graphics.drawString('Layers', font, { x: 150, y: 10, width: 100, height: 100 }, darkBlueBrush);
-        const rect = { x: 0, y: 0, width: 50, height: 50 };
-        // ---------- Layer 1 ----------
-        // Create Layer1 (optional content group) and draw concentric arcs with different pen widths/colors.
-        const layer1 = doc.layers.add('Layer1');
-        const g1 = layer1.createGraphics(page);
-        g1.translateTransform({ x: 100, y: 60 });
-        let pen = new PdfPen({ r: 255, g: 0, b: 0 }, 50);
-        g1.drawArc(rect, 360, 360, pen);
-        pen = new PdfPen({ r: 0, g: 0, b: 255 }, 30);
-        g1.drawArc(rect, 360, 360, pen);
-        pen = new PdfPen({ r: 255, g: 255, b: 0 }, 20);
-        g1.drawArc(rect, 360, 360, pen);
-        pen = new PdfPen({ r: 0, g: 128, b: 0 }, 10);
-        g1.drawArc(rect, 360, 360, pen);
-        // ---------- Layer 2 ----------
-        // Layer2 placed lower on the page to illustrate separate optional content.
-        const layer2 = doc.layers.add('Layer2');
-        const g2 = layer2.createGraphics(page);
-        g2.translateTransform({ x: 100, y: 180 });
-        pen = new PdfPen({ r: 255, g: 0, b: 0 }, 50);
-        g2.drawArc(rect, 360, 360, pen);
-        pen = new PdfPen({ r: 0, g: 0, b: 255 }, 30);
-        g2.drawArc(rect, 360, 360, pen);
-        pen = new PdfPen({ r: 255, g: 255, b: 0 }, 20);
-        g2.drawArc(rect, 360, 360, pen);
-        pen = new PdfPen({ r: 0, g: 128, b: 0 }, 10);
-        g2.drawArc(rect, 360, 360, pen);
-        // ---------- Layer 3 ----------
-        // Layer3 uses different arc angles to overlap previous layers and show toggling effect.
-        const layer3 = doc.layers.add('Layer3');
-        const g3 = layer3.createGraphics(page);
-        g3.translateTransform({ x: 160, y: 120 });
-        pen = new PdfPen({ r: 255, g: 0, b: 0 }, 50);
-        g3.drawArc(rect, -60, 60, pen);
-        pen = new PdfPen({ r: 0, g: 0, b: 255 }, 30);
-        g3.drawArc(rect, -60, 60, pen);
-        pen = new PdfPen({ r: 255, g: 255, b: 0 }, 20);
-        g3.drawArc(rect, -60, 60, pen);
-        pen = new PdfPen({ r: 0, g: 128, b: 0 }, 10);
-        g3.drawArc(rect, -60, 60, pen);
-        // Save & destroy: persist PDF and release document resources.
-        doc.save('Layers.pdf');
-        doc.destroy();
-    };
+    constructor() {
+        super(...arguments);
+        // Handler to create the PDF with multiple named layers and drawing operations.
+        this.generatePDF = () => {
+            const doc = new PdfDocument();
+            // Page settings: size and margins applied to the new page.
+            const settings = new PdfPageSettings();
+            settings.size = { width: 350, height: 300 };
+            settings.margins = new PdfMargins(0);
+            const page = doc.addPage(settings);
+            // Heading: draw title using a standard font and colored brush.
+            const font = new PdfStandardFont(PdfFontFamily.helvetica, 16);
+            const darkBlueBrush = new PdfBrush({ r: 0, g: 0, b: 139 });
+            page.graphics.drawString('Layers', font, { x: 150, y: 10, width: 100, height: 100 }, darkBlueBrush);
+            const rect = { x: 0, y: 0, width: 50, height: 50 };
+            // ---------- Layer 1 ----------
+            // Create Layer1 (optional content group) and draw concentric arcs with different pen widths/colors.
+            const layer1 = doc.layers.add('Layer1');
+            const g1 = layer1.createGraphics(page);
+            g1.translateTransform({ x: 100, y: 60 });
+            let pen = new PdfPen({ r: 255, g: 0, b: 0 }, 50);
+            g1.drawArc(rect, 360, 360, pen);
+            pen = new PdfPen({ r: 0, g: 0, b: 255 }, 30);
+            g1.drawArc(rect, 360, 360, pen);
+            pen = new PdfPen({ r: 255, g: 255, b: 0 }, 20);
+            g1.drawArc(rect, 360, 360, pen);
+            pen = new PdfPen({ r: 0, g: 128, b: 0 }, 10);
+            g1.drawArc(rect, 360, 360, pen);
+            // ---------- Layer 2 ----------
+            // Layer2 placed lower on the page to illustrate separate optional content.
+            const layer2 = doc.layers.add('Layer2');
+            const g2 = layer2.createGraphics(page);
+            g2.translateTransform({ x: 100, y: 180 });
+            pen = new PdfPen({ r: 255, g: 0, b: 0 }, 50);
+            g2.drawArc(rect, 360, 360, pen);
+            pen = new PdfPen({ r: 0, g: 0, b: 255 }, 30);
+            g2.drawArc(rect, 360, 360, pen);
+            pen = new PdfPen({ r: 255, g: 255, b: 0 }, 20);
+            g2.drawArc(rect, 360, 360, pen);
+            pen = new PdfPen({ r: 0, g: 128, b: 0 }, 10);
+            g2.drawArc(rect, 360, 360, pen);
+            // ---------- Layer 3 ----------
+            // Layer3 uses different arc angles to overlap previous layers and show toggling effect.
+            const layer3 = doc.layers.add('Layer3');
+            const g3 = layer3.createGraphics(page);
+            g3.translateTransform({ x: 160, y: 120 });
+            pen = new PdfPen({ r: 255, g: 0, b: 0 }, 50);
+            g3.drawArc(rect, -60, 60, pen);
+            pen = new PdfPen({ r: 0, g: 0, b: 255 }, 30);
+            g3.drawArc(rect, -60, 60, pen);
+            pen = new PdfPen({ r: 255, g: 255, b: 0 }, 20);
+            g3.drawArc(rect, -60, 60, pen);
+            pen = new PdfPen({ r: 0, g: 128, b: 0 }, 10);
+            g3.drawArc(rect, -60, 60, pen);
+            // Save & destroy: persist PDF and release document resources.
+            doc.save('Layers.pdf');
+            doc.destroy();
+        };
+    }
     render() {
         return (<div>
                 <div className="control-section">
@@ -92,7 +95,7 @@ export class LayersClass extends SampleBase {
                         </div>
                     </div>
                 </div>
-                <div id="action-description">
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     <p>
                         This sample demonstrates adding layers (Optional Content Group) with different shapes in the PDF
                         document. The <a href="https://www.syncfusion.com/document-sdk/javascript-pdf-library" target="_blank" rel="noopener" style={{ textDecoration: "none" }}>JavaScript PDF Library</a> also supports to create, merge, and toggle the layers.

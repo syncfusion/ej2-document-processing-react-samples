@@ -4,21 +4,7 @@
  */
 import * as React from 'react';
 import { ButtonComponent } from '@syncfusion/ej2-react-buttons';
-import { PdfBitmap, PdfBrush, PdfDocument, PdfFontFamily, PdfFontStyle, PdfPageTemplateElement, PdfPen, PdfStandardFont, PdfStringFormat, PdfTextAlignment, PdfVerticalAlignment } from '@syncfusion/ej2-pdf';
-/**
- * Retrieves the actual client bounds of a PDF page
- * @param page - The PDF page
- * @returns Rectangle with page boundaries
- */
-function getClientBounds(page) {
-    const bounds = page._getActualBounds(page._pageSettings);
-    return {
-        x: bounds[0],
-        y: bounds[1],
-        width: bounds[2],
-        height: bounds[3]
-    };
-}
+import { PdfBitmap, PdfBrush, PdfDocument, PdfFontFamily, PdfFontStyle, PdfMargins, PdfPageSettings, PdfPageTemplateElement, PdfPen, PdfStandardFont, PdfStringFormat, PdfTextAlignment, PdfVerticalAlignment } from '@syncfusion/ej2-pdf';
 /**
  * Fetches text content from a remote file
  * @param filePath - URL path to the text file
@@ -67,215 +53,216 @@ function parsePages(content) {
     }));
 }
 export class HeaderAndFooter extends React.Component {
-    successBtnRef = React.createRef();
-    /**
-     * Creates a PDF document with headers, footers, and formatted content
-     */
-    createHeadersAndFooters = async () => {
-        const document = new PdfDocument();
-        try {
-            // Fetch resources
-            const imageBytes = await fetchImageAsUint8Array('https://document.syncfusion.com/content/pdf-resources/Organized_work.png');
-            const content = await fetchTextContent('https://document.syncfusion.com/content/pdf-resources/Organized_work.txt');
-            // Parse page sections
-            const pageSections = parsePages(content);
-            if (pageSections.length !== 4) {
-                throw new Error(`Expected 4 page sections, but found ${pageSections.length}.`);
-            }
-            // Set document metadata
-            document.setDocumentInformation({
-                title: 'Effective Work Planning',
-                author: 'Documentation Team',
-                subject: 'Strategies for planning, coordination, and continuous improvement',
-                keywords: 'planning, coordination, quality, risk, improvement',
-                creator: 'PDF Header and Footer Sample',
-                producer: 'PDF Document Generator',
-                language: 'en-us'
-            });
-            // Initialize page properties
-            const firstPage = document.addPage();
-            const pageBounds = getClientBounds(firstPage);
-            const pageWidth = pageBounds.width;
-            const headerHeight = 72;
-            const footerHeight = 42;
-            // Define color brushes
-            const navyBrush = new PdfBrush({ r: 28, g: 53, b: 86 });
-            const blueBrush = new PdfBrush({ r: 35, g: 65, b: 110 });
-            const orangeBrush = new PdfBrush({ r: 232, g: 142, b: 45 });
-            const pageBrush = new PdfBrush({ r: 239, g: 244, b: 249 });
-            const whiteBrush = new PdfBrush({ r: 255, g: 255, b: 255 });
-            const blackBrush = new PdfBrush({ r: 25, g: 35, b: 45 });
-            const grayBrush = new PdfBrush({ r: 85, g: 95, b: 105 });
-            const lightBlueBrush = new PdfBrush({ r: 230, g: 238, b: 247 });
-            const highlightBrush = new PdfBrush({ r: 250, g: 244, b: 232 });
-            const subtitleBrush = new PdfBrush({ r: 205, g: 218, b: 232 });
-            // Define drawing pens
-            const whitePen = new PdfPen({ r: 255, g: 255, b: 255 }, 1);
-            const bluePen = new PdfPen({ r: 35, g: 65, b: 110 }, 1);
-            const checkpointPen = new PdfPen({ r: 35, g: 65, b: 110 }, 3);
-            // Setup header template and formatting
-            const header = new PdfPageTemplateElement({
-                width: pageWidth,
-                height: headerHeight
-            });
-            const headerTitleFont = new PdfStandardFont(PdfFontFamily.helvetica, 15, PdfFontStyle.bold);
-            const headerSubtitleFont = new PdfStandardFont(PdfFontFamily.helvetica, 8);
-            const headerFormat = new PdfStringFormat();
-            headerFormat.alignment = PdfTextAlignment.left;
-            headerFormat.lineAlignment = PdfVerticalAlignment.middle;
-            // Draw header background and content
-            header.graphics.drawRectangle({ x: 0, y: 0, width: pageWidth, height: headerHeight }, navyBrush);
-            header.graphics.drawRectangle({ x: pageWidth - 112, y: 0, width: 112, height: headerHeight }, orangeBrush);
-            header.graphics.drawImage(new PdfBitmap(imageBytes), { x: pageWidth - 91, y: 7, width: 58, height: 58 });
-            header.graphics.drawString('Effective Work Planning', headerTitleFont, { x: 28, y: 13, width: pageWidth - 165, height: 24 }, whiteBrush, headerFormat);
-            header.graphics.drawString('Strategies for Planning, Coordination, and Continuous Improvement', headerSubtitleFont, { x: 28, y: 39, width: pageWidth - 165, height: 15 }, subtitleBrush, headerFormat);
-            header.graphics.drawLine(whitePen, { x: 28, y: headerHeight - 8 }, { x: pageWidth - 135, y: headerHeight - 8 });
-            document.template.top = { template: header };
-            // Create pages for each section
-            const pages = [firstPage];
-            for (let index = 1; index < pageSections.length; index++) {
-                pages.push(document.addPage());
-            }
-            // Define fonts for different content types
-            const footerFont = new PdfStandardFont(PdfFontFamily.helvetica, 8);
-            const sectionFont = new PdfStandardFont(PdfFontFamily.helvetica, 8, PdfFontStyle.bold);
-            const bodyFont = new PdfStandardFont(PdfFontFamily.helvetica, 10);
-            const boldFont = new PdfStandardFont(PdfFontFamily.helvetica, 10, PdfFontStyle.bold);
-            const italicFont = new PdfStandardFont(PdfFontFamily.helvetica, 10, PdfFontStyle.italic);
-            const underlineFont = new PdfStandardFont(PdfFontFamily.helvetica, 10, PdfFontStyle.underline);
-            const pageTitleFont = new PdfStandardFont(PdfFontFamily.helvetica, 17, PdfFontStyle.bold);
-            const headingFont = new PdfStandardFont(PdfFontFamily.helvetica, 12, PdfFontStyle.bold);
-            const checkpointFont = new PdfStandardFont(PdfFontFamily.helvetica, 9, PdfFontStyle.italic);
-            const pageIndexFont = new PdfStandardFont(PdfFontFamily.helvetica, 12, PdfFontStyle.bold);
-            // Define text formatting styles
-            const pageNumberFormat = new PdfStringFormat();
-            pageNumberFormat.alignment = PdfTextAlignment.right;
-            pageNumberFormat.lineAlignment = PdfVerticalAlignment.middle;
-            const bodyFormat = new PdfStringFormat();
-            bodyFormat.alignment = PdfTextAlignment.justify;
-            const leftFormat = new PdfStringFormat(PdfTextAlignment.left);
-            // Draw page backgrounds, decorations, and footers
-            pages.forEach((currentPage, pageIndex) => {
-                const graphics = currentPage.graphics;
-                const clientWidth = graphics.clientSize.width;
-                const clientHeight = graphics.clientSize.height;
-                const footerY = clientHeight - footerHeight;
-                // Page background
-                graphics.drawRectangle({ x: 0, y: 0, width: clientWidth, height: clientHeight }, pageBrush);
-                // Content area
-                graphics.drawRectangle({ x: 20, y: 12, width: clientWidth - 40, height: footerY - 18 }, whiteBrush);
-                // Side accent bar
-                graphics.drawRectangle({ x: 20, y: 12, width: 9, height: footerY - 18 }, navyBrush);
-                // Page number badge
-                graphics.drawRectangle({ x: clientWidth - 76, y: 12, width: 56, height: 25 }, orangeBrush);
-                graphics.drawString(`0${pageIndex + 1}`, pageIndexFont, { x: clientWidth - 66, y: 16, width: 36, height: 15 }, whiteBrush, leftFormat);
-                // Footer background
-                graphics.drawRectangle({ x: 0, y: footerY, width: clientWidth, height: footerHeight }, navyBrush);
-                graphics.drawRectangle({ x: 0, y: footerY, width: 10, height: footerHeight }, orangeBrush);
-                // Footer text
-                graphics.drawString('Effective Work Planning', footerFont, { x: 25, y: footerY + 12, width: 190, height: 18 }, whiteBrush);
-                graphics.drawString(`Page ${pageIndex + 1} of ${pages.length}`, footerFont, { x: clientWidth - 125, y: footerY + 12, width: 100, height: 18 }, whiteBrush, pageNumberFormat);
-            });
-            // Populate pages with parsed content
-            pageSections.forEach((lines, pageIndex) => {
-                const currentPage = pages[pageIndex];
-                const contentX = 47;
-                const contentWidth = pageWidth - 94;
-                let y = 24;
-                // Draw section header
-                currentPage.graphics.drawRectangle({ x: contentX, y: y, width: 92, height: 18 }, orangeBrush);
-                currentPage.graphics.drawString(`SECTION ${pageIndex + 1}`, sectionFont, { x: contentX + 8, y: y + 3, width: 76, height: 12 }, whiteBrush, leftFormat);
-                y += 31;
-                // Process each line in the section
-                lines.forEach((line) => {
-                    // Set default styling
-                    let font = bodyFont;
-                    let brush = blackBrush;
-                    let height = 38;
-                    let spacing = 7;
-                    let format = bodyFormat;
-                    // Apply type-specific styling
-                    switch (line.type) {
-                        case 'PAGE_TITLE':
-                            font = pageTitleFont;
-                            brush = blueBrush;
-                            height = 30;
-                            spacing = 10;
-                            format = leftFormat;
-                            break;
-                        case 'HEADING':
-                            font = headingFont;
-                            brush = blueBrush;
-                            height = 23;
-                            spacing = 5;
-                            format = leftFormat;
-                            break;
-                        case 'BOLD':
-                            font = boldFont;
-                            height = 30;
-                            break;
-                        case 'ITALIC':
-                            font = italicFont;
-                            brush = grayBrush;
-                            height = 30;
-                            break;
-                        case 'UNDERLINE':
-                            font = underlineFont;
-                            height = 30;
-                            break;
-                        case 'INTRO':
-                            font = italicFont;
-                            brush = grayBrush;
-                            height = 42;
-                            spacing = 11;
-                            break;
-                        case 'CHECKPOINT':
-                            font = checkpointFont;
-                            brush = blueBrush;
-                            height = 45;
-                            spacing = 10;
-                            break;
-                        default:
-                            height = 42;
-                            break;
-                    }
-                    // Render content with styling based on type
-                    if (line.type === 'HEADING') {
-                        // Heading with left accent bar
-                        currentPage.graphics.drawRectangle({ x: contentX, y: y + 2, width: 4, height: height - 4 }, orangeBrush);
-                        currentPage.graphics.drawString(line.text, font, { x: contentX + 12, y: y, width: contentWidth - 12, height: height }, brush, format);
-                    }
-                    else if (line.type === 'CHECKPOINT') {
-                        // Checkpoint with background and left border
-                        currentPage.graphics.drawRectangle({ x: contentX, y: y, width: contentWidth, height: height }, lightBlueBrush);
-                        currentPage.graphics.drawLine(checkpointPen, { x: contentX, y: y }, { x: contentX, y: y + height });
-                        currentPage.graphics.drawString(line.text, font, { x: contentX + 13, y: y + 6, width: contentWidth - 26, height: height - 12 }, brush, format);
-                    }
-                    else if (line.type === 'BOLD') {
-                        // Bold text with highlight background
-                        currentPage.graphics.drawRectangle({ x: contentX, y: y, width: contentWidth, height: height }, highlightBrush);
-                        currentPage.graphics.drawString(line.text, font, { x: contentX + 11, y: y + 4, width: contentWidth - 22, height: height - 8 }, brush, format);
-                    }
-                    else {
-                        // Regular text without background
-                        currentPage.graphics.drawString(line.text, font, { x: contentX, y: y, width: contentWidth, height: height }, brush, format);
-                    }
-                    y += height + spacing;
+    constructor() {
+        super(...arguments);
+        this.successBtnRef = React.createRef();
+        /**
+         * Creates a PDF document with headers, footers, and formatted content
+         */
+        this.createHeadersAndFooters = async () => {
+            const document = new PdfDocument();
+            try {
+                // Fetch resources
+                const imageBytes = await fetchImageAsUint8Array('https://document.syncfusion.com/content/pdf-resources/Organized_work.png');
+                const content = await fetchTextContent('https://document.syncfusion.com/content/pdf-resources/Organized_work.txt');
+                // Parse page sections
+                const pageSections = parsePages(content);
+                if (pageSections.length !== 4) {
+                    throw new Error(`Expected 4 page sections, but found ${pageSections.length}.`);
+                }
+                // Set document metadata
+                document.setDocumentInformation({
+                    title: 'Effective Work Planning',
+                    author: 'Documentation Team',
+                    subject: 'Strategies for planning, coordination, and continuous improvement',
+                    keywords: 'planning, coordination, quality, risk, improvement',
+                    creator: 'PDF Header and Footer Sample',
+                    producer: 'PDF Document Generator',
+                    language: 'en-us'
                 });
-                // Draw content separator line
-                const separatorY = currentPage.graphics.clientSize.height - footerHeight - 18;
-                currentPage.graphics.drawLine(bluePen, { x: contentX, y: separatorY }, { x: currentPage.graphics.clientSize.width - 47, y: separatorY });
-            });
-            // Save the generated PDF
-            document.save('HeadersAndFooters.pdf');
-        }
-        catch (error) {
-            console.error('Failed to generate the report PDF:', error);
-        }
-        finally {
-            document.destroy();
-        }
-    };
+                // Initialize page properties using public APIs
+                const pageSettings = new PdfPageSettings();
+                pageSettings.margins = new PdfMargins(40);
+                pageSettings.size = { width: 595, height: 842 };
+                const pageWidth = pageSettings.size.width - (pageSettings.margins.left + pageSettings.margins.right);
+                const headerHeight = 72;
+                const footerHeight = 42;
+                // Define color brushes
+                const navyBrush = new PdfBrush({ r: 28, g: 53, b: 86 });
+                const blueBrush = new PdfBrush({ r: 35, g: 65, b: 110 });
+                const orangeBrush = new PdfBrush({ r: 232, g: 142, b: 45 });
+                const pageBrush = new PdfBrush({ r: 239, g: 244, b: 249 });
+                const whiteBrush = new PdfBrush({ r: 255, g: 255, b: 255 });
+                const blackBrush = new PdfBrush({ r: 25, g: 35, b: 45 });
+                const grayBrush = new PdfBrush({ r: 85, g: 95, b: 105 });
+                const lightBlueBrush = new PdfBrush({ r: 230, g: 238, b: 247 });
+                const highlightBrush = new PdfBrush({ r: 250, g: 244, b: 232 });
+                const subtitleBrush = new PdfBrush({ r: 205, g: 218, b: 232 });
+                // Define drawing pens
+                const whitePen = new PdfPen({ r: 255, g: 255, b: 255 }, 1);
+                const bluePen = new PdfPen({ r: 35, g: 65, b: 110 }, 1);
+                const checkpointPen = new PdfPen({ r: 35, g: 65, b: 110 }, 3);
+                // Setup header template and formatting
+                const header = new PdfPageTemplateElement({ width: pageWidth, height: headerHeight });
+                const headerTitleFont = new PdfStandardFont(PdfFontFamily.helvetica, 15, PdfFontStyle.bold);
+                const headerSubtitleFont = new PdfStandardFont(PdfFontFamily.helvetica, 8);
+                const headerFormat = new PdfStringFormat();
+                headerFormat.alignment = PdfTextAlignment.left;
+                headerFormat.lineAlignment = PdfVerticalAlignment.middle;
+                // Draw header background and content
+                header.graphics.drawRectangle({ x: 0, y: 0, width: pageWidth, height: headerHeight }, navyBrush);
+                header.graphics.drawRectangle({ x: pageWidth - 112, y: 0, width: 112, height: headerHeight }, orangeBrush);
+                header.graphics.drawImage(new PdfBitmap(imageBytes), { x: pageWidth - 91, y: 7, width: 58, height: 58 });
+                header.graphics.drawString('Effective Work Planning', headerTitleFont, { x: 28, y: 13, width: pageWidth - 165, height: 24 }, whiteBrush, headerFormat);
+                header.graphics.drawString('Strategies for Planning, Coordination, and Continuous Improvement', headerSubtitleFont, { x: 28, y: 39, width: pageWidth - 165, height: 15 }, subtitleBrush, headerFormat);
+                header.graphics.drawLine(whitePen, { x: 28, y: headerHeight - 8 }, { x: pageWidth - 135, y: headerHeight - 8 });
+                document.template.top = { template: header };
+                // Create all pages, including the first page, using public page settings
+                const pages = [];
+                for (let index = 0; index < pageSections.length; index++) {
+                    pages.push(document.addPage(pageSettings));
+                }
+                // Define fonts for different content types
+                const footerFont = new PdfStandardFont(PdfFontFamily.helvetica, 8);
+                const sectionFont = new PdfStandardFont(PdfFontFamily.helvetica, 8, PdfFontStyle.bold);
+                const bodyFont = new PdfStandardFont(PdfFontFamily.helvetica, 10);
+                const boldFont = new PdfStandardFont(PdfFontFamily.helvetica, 10, PdfFontStyle.bold);
+                const italicFont = new PdfStandardFont(PdfFontFamily.helvetica, 10, PdfFontStyle.italic);
+                const underlineFont = new PdfStandardFont(PdfFontFamily.helvetica, 10, PdfFontStyle.underline);
+                const pageTitleFont = new PdfStandardFont(PdfFontFamily.helvetica, 17, PdfFontStyle.bold);
+                const headingFont = new PdfStandardFont(PdfFontFamily.helvetica, 12, PdfFontStyle.bold);
+                const checkpointFont = new PdfStandardFont(PdfFontFamily.helvetica, 9, PdfFontStyle.italic);
+                const pageIndexFont = new PdfStandardFont(PdfFontFamily.helvetica, 12, PdfFontStyle.bold);
+                // Define text formatting styles
+                const pageNumberFormat = new PdfStringFormat();
+                pageNumberFormat.alignment = PdfTextAlignment.right;
+                pageNumberFormat.lineAlignment = PdfVerticalAlignment.middle;
+                const bodyFormat = new PdfStringFormat();
+                bodyFormat.alignment = PdfTextAlignment.justify;
+                const leftFormat = new PdfStringFormat(PdfTextAlignment.left);
+                // Draw page backgrounds, decorations, and footers
+                pages.forEach((currentPage, pageIndex) => {
+                    const graphics = currentPage.graphics;
+                    const clientWidth = graphics.clientSize.width;
+                    const clientHeight = graphics.clientSize.height;
+                    const footerY = clientHeight - footerHeight;
+                    // Page background
+                    graphics.drawRectangle({ x: 0, y: 0, width: clientWidth, height: clientHeight }, pageBrush);
+                    // Content area
+                    graphics.drawRectangle({ x: 20, y: 12, width: clientWidth - 40, height: footerY - 18 }, whiteBrush);
+                    // Side accent bar
+                    graphics.drawRectangle({ x: 20, y: 12, width: 9, height: footerY - 18 }, navyBrush);
+                    // Page number badge
+                    graphics.drawRectangle({ x: clientWidth - 76, y: 12, width: 56, height: 25 }, orangeBrush);
+                    graphics.drawString(`0${pageIndex + 1}`, pageIndexFont, { x: clientWidth - 66, y: 16, width: 36, height: 15 }, whiteBrush, leftFormat);
+                    // Footer background
+                    graphics.drawRectangle({ x: 0, y: footerY, width: clientWidth, height: footerHeight }, navyBrush);
+                    graphics.drawRectangle({ x: 0, y: footerY, width: 10, height: footerHeight }, orangeBrush);
+                    // Footer text
+                    graphics.drawString('Effective Work Planning', footerFont, { x: 25, y: footerY + 12, width: 190, height: 18 }, whiteBrush);
+                    graphics.drawString(`Page ${pageIndex + 1} of ${pages.length}`, footerFont, { x: clientWidth - 125, y: footerY + 12, width: 100, height: 18 }, whiteBrush, pageNumberFormat);
+                });
+                // Populate pages with parsed content
+                pageSections.forEach((lines, pageIndex) => {
+                    const currentPage = pages[pageIndex];
+                    const contentX = 47;
+                    const contentWidth = pageWidth - 94;
+                    let y = 24;
+                    // Draw section header
+                    currentPage.graphics.drawRectangle({ x: contentX, y: y, width: 92, height: 18 }, orangeBrush);
+                    currentPage.graphics.drawString(`SECTION ${pageIndex + 1}`, sectionFont, { x: contentX + 8, y: y + 3, width: 76, height: 12 }, whiteBrush, leftFormat);
+                    y += 31;
+                    // Process each line in the section
+                    lines.forEach((line) => {
+                        // Set default styling
+                        let font = bodyFont;
+                        let brush = blackBrush;
+                        let height = 38;
+                        let spacing = 7;
+                        let format = bodyFormat;
+                        // Apply type-specific styling
+                        switch (line.type) {
+                            case 'PAGE_TITLE':
+                                font = pageTitleFont;
+                                brush = blueBrush;
+                                height = 30;
+                                spacing = 10;
+                                format = leftFormat;
+                                break;
+                            case 'HEADING':
+                                font = headingFont;
+                                brush = blueBrush;
+                                height = 23;
+                                spacing = 5;
+                                format = leftFormat;
+                                break;
+                            case 'BOLD':
+                                font = boldFont;
+                                height = 30;
+                                break;
+                            case 'ITALIC':
+                                font = italicFont;
+                                brush = grayBrush;
+                                height = 30;
+                                break;
+                            case 'UNDERLINE':
+                                font = underlineFont;
+                                height = 30;
+                                break;
+                            case 'INTRO':
+                                font = italicFont;
+                                brush = grayBrush;
+                                height = 42;
+                                spacing = 11;
+                                break;
+                            case 'CHECKPOINT':
+                                font = checkpointFont;
+                                brush = blueBrush;
+                                height = 45;
+                                spacing = 10;
+                                break;
+                            default:
+                                height = 42;
+                                break;
+                        }
+                        // Render content with styling based on type
+                        if (line.type === 'HEADING') {
+                            // Heading with left accent bar
+                            currentPage.graphics.drawRectangle({ x: contentX, y: y + 2, width: 4, height: height - 4 }, orangeBrush);
+                            currentPage.graphics.drawString(line.text, font, { x: contentX + 12, y: y, width: contentWidth - 12, height: height }, brush, format);
+                        }
+                        else if (line.type === 'CHECKPOINT') {
+                            // Checkpoint with background and left border
+                            currentPage.graphics.drawRectangle({ x: contentX, y: y, width: contentWidth, height: height }, lightBlueBrush);
+                            currentPage.graphics.drawLine(checkpointPen, { x: contentX, y: y }, { x: contentX, y: y + height });
+                            currentPage.graphics.drawString(line.text, font, { x: contentX + 13, y: y + 6, width: contentWidth - 26, height: height - 12 }, brush, format);
+                        }
+                        else if (line.type === 'BOLD') {
+                            // Bold text with highlight background
+                            currentPage.graphics.drawRectangle({ x: contentX, y: y, width: contentWidth, height: height }, highlightBrush);
+                            currentPage.graphics.drawString(line.text, font, { x: contentX + 11, y: y + 4, width: contentWidth - 22, height: height - 8 }, brush, format);
+                        }
+                        else {
+                            // Regular text without background
+                            currentPage.graphics.drawString(line.text, font, { x: contentX, y: y, width: contentWidth, height: height }, brush, format);
+                        }
+                        y += height + spacing;
+                    });
+                    // Draw content separator line
+                    const separatorY = currentPage.graphics.clientSize.height - footerHeight - 18;
+                    currentPage.graphics.drawLine(bluePen, { x: contentX, y: separatorY }, { x: currentPage.graphics.clientSize.width - 47, y: separatorY });
+                });
+                // Save the generated PDF
+                document.save('HeadersAndFooters.pdf');
+            }
+            catch (error) {
+                console.error('Failed to generate the report PDF:', error);
+            }
+            finally {
+                document.destroy();
+            }
+        };
+    }
     /**
      * Renders the component UI with action button
      */
@@ -310,7 +297,7 @@ export class HeaderAndFooter extends React.Component {
                         </div>
                     </div>
                 </div>
-                <div id="action-description">
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     <p>
                         This sample demonstrates adding headers and footers with images, text, and shapes in all pages of the document.
                     </p>

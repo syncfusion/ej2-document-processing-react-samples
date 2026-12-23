@@ -88,7 +88,7 @@ const HelloWorldFunctional: React.FC = () => {
                     </div>
                 </div>
             </div>
-            <div id="action-description">
+            <div id="action-description" style={{ marginBottom: '10px' }}>
                 This sample demonstrates the creation of simple PDF document. It draws the string 'Hello world!!!' in the
                 desired location using the <a href="https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/text#draw-text-using-standard-fonts">PDF standard font</a>.
             </div>

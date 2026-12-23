@@ -184,9 +184,12 @@ async function generateFormatTable() {
     createFormatTableDocument(images);
 }
 export default class FormatTable extends SampleBase {
-    generate = () => {
-        generateFormatTable();
-    };
+    constructor() {
+        super(...arguments);
+        this.generate = () => {
+            generateFormatTable();
+        };
+    }
     render() {
         return (<div>
             <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

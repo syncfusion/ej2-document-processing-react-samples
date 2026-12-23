@@ -15,54 +15,57 @@ async function fetchAsUint8Array(url) {
     return new Uint8Array(buf);
 }
 export default class ImageInsertion extends Component {
-    state = {
-        isGenerating: false,
-        error: undefined,
-    };
+    constructor() {
+        super(...arguments);
+        this.state = {
+            isGenerating: false,
+            error: undefined,
+        };
+        this.generatePdf = async () => {
+            const jpeg = this.props.jpegUrl ?? DEFAULT_JPEG;
+            const png = this.props.pngUrl ?? DEFAULT_PNG;
+            const outpt = this.props.outputFileName ?? DEFAULT_OUTPUT;
+            this.setState({ isGenerating: true, error: undefined });
+            try {
+                const [jpgBytes, pngBytes] = await Promise.all([
+                    fetchAsUint8Array(jpeg),
+                    fetchAsUint8Array(png),
+                ]);
+                // Create a new PdfDocument
+                const document = new PdfDocument();
+                // Add a new page and get its PdfGraphics context
+                const page = document.addPage();
+                const g = page.graphics;
+                // Embed a Helvetica bold font (size 12)
+                const font = document.embedFont(PdfFontFamily.helvetica, 12, PdfFontStyle.bold);
+                // Create a blue PdfBrush for headings
+                const blueBrush = new PdfBrush({ r: 0, g: 0, b: 255 });
+                // Draw the "JPEG Image" heading at (0, 40)
+                g.drawString('JPEG Image', font, { x: 0, y: 40, width: 100, height: 100 }, blueBrush);
+                // Create a PdfBitmap from the JPEG bytes and draw it
+                const jpgImage = new PdfBitmap(jpgBytes);
+                g.drawImage(jpgImage, { x: 0, y: 70, width: 515, height: 215 });
+                // Draw the "PNG Image" heading at (0, 355)
+                g.drawString('PNG Image', font, { x: 0, y: 355, width: 100, height: 100 }, blueBrush);
+                // Create a PdfBitmap from the PNG bytes and draw it
+                const pngImage = new PdfBitmap(pngBytes);
+                g.drawImage(pngImage, { x: 0, y: 365, width: 199, height: 300 });
+                // Save and download PDF
+                document.save(outpt);
+                // Destroy the PDF document instance
+                document.destroy();
+            }
+            catch (err) {
+                console.error('Generate PDF failed:', err);
+                this.setState({ error: err?.message || 'Failed to generate PDF' });
+            }
+            finally {
+                this.setState({ isGenerating: false });
+            }
+        };
+    }
     componentDidMount() {
     }
-    generatePdf = async () => {
-        const jpeg = this.props.jpegUrl ?? DEFAULT_JPEG;
-        const png = this.props.pngUrl ?? DEFAULT_PNG;
-        const outpt = this.props.outputFileName ?? DEFAULT_OUTPUT;
-        this.setState({ isGenerating: true, error: undefined });
-        try {
-            const [jpgBytes, pngBytes] = await Promise.all([
-                fetchAsUint8Array(jpeg),
-                fetchAsUint8Array(png),
-            ]);
-            // Create a new PdfDocument
-            const document = new PdfDocument();
-            // Add a new page and get its PdfGraphics context
-            const page = document.addPage();
-            const g = page.graphics;
-            // Embed a Helvetica bold font (size 12)
-            const font = document.embedFont(PdfFontFamily.helvetica, 12, PdfFontStyle.bold);
-            // Create a blue PdfBrush for headings
-            const blueBrush = new PdfBrush({ r: 0, g: 0, b: 255 });
-            // Draw the "JPEG Image" heading at (0, 40)
-            g.drawString('JPEG Image', font, { x: 0, y: 40, width: 100, height: 100 }, blueBrush);
-            // Create a PdfBitmap from the JPEG bytes and draw it
-            const jpgImage = new PdfBitmap(jpgBytes);
-            g.drawImage(jpgImage, { x: 0, y: 70, width: 515, height: 215 });
-            // Draw the "PNG Image" heading at (0, 355)
-            g.drawString('PNG Image', font, { x: 0, y: 355, width: 100, height: 100 }, blueBrush);
-            // Create a PdfBitmap from the PNG bytes and draw it
-            const pngImage = new PdfBitmap(pngBytes);
-            g.drawImage(pngImage, { x: 0, y: 365, width: 199, height: 300 });
-            // Save and download PDF
-            document.save(outpt);
-            // Destroy the PDF document instance
-            document.destroy();
-        }
-        catch (err) {
-            console.error('Generate PDF failed:', err);
-            this.setState({ error: err?.message || 'Failed to generate PDF' });
-        }
-        finally {
-            this.setState({ isGenerating: false });
-        }
-    };
     render() {
         const { isGenerating, error } = this.state;
         return (<div>
@@ -93,7 +96,7 @@ export default class ImageInsertion extends Component {
                     </div>
                 </div>
 
-                <div id="action-description" style={{ marginTop: '10px' }}>
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     <p>This sample demonstrates insertion of JPEG and PNG images in the PDF document.</p>
                 </div>
                 <div id="description">

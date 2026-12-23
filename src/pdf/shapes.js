@@ -29,63 +29,70 @@ var Shapes = /** @class */ (function (_super) {
         var _this = _super !== null && _super.apply(this, arguments) || this;
         // Main generator: assemble a PDF demonstrating polygons, pies, arcs, rectangles, ellipses and transparency.
         _this.generatePdf = function () {
-            // Create document and first page
+            // Create document and first page.
             var doc = new ej2_pdf_1.PdfDocument();
             var page = doc.addPage();
             var g = page.graphics;
-            var headerFont = doc.embedFont(ej2_pdf_1.PdfFontFamily.helvetica, 14, ej2_pdf_1.PdfFontStyle.bold);
+            // Header font and section brushes/pen used throughout the sample.
+            var headerFont = new ej2_pdf_1.PdfStandardFont(ej2_pdf_1.PdfFontFamily.helvetica, 14, ej2_pdf_1.PdfFontStyle.bold);
+            var darkBlueBrush = new ej2_pdf_1.PdfBrush({ r: 0, g: 0, b: 139 });
+            var greenBrush = new ej2_pdf_1.PdfBrush({ r: 0, g: 128, b: 0 });
+            var brownBrush = new ej2_pdf_1.PdfBrush({ r: 165, g: 42, b: 42 });
+            // Brown rounded pen used by the polygon and pie sections.
+            var brownPen = new ej2_pdf_1.PdfPen({ r: 165, g: 42, b: 42 }, 10, { lineJoin: ej2_pdf_1.PdfLineJoin.round });
             // ---------- Polygon example ----------
-            // Configure pen and brushes then draw a regular polygon with a thick rounded outline.
-            var pen = new ej2_pdf_1.PdfPen({ r: 0, g: 0, b: 0 }, 3);
             var pointNum = 16;
             var radius = 100;
             var center = { x: 140, y: 140 };
             var polygonPoints = _this.makeRegularPolygon(center.x, center.y, radius, pointNum);
-            pen._color = { r: 165, g: 42, b: 42 };
-            pen._width = 10;
-            pen._lineJoin = ej2_pdf_1.PdfLineJoin.round;
-            var greenBrush = new ej2_pdf_1.PdfBrush({ r: 0, g: 128, b: 0 });
-            g.drawString('Polygon', headerFont, { x: 50, y: 0, width: 100, height: 100 }, new ej2_pdf_1.PdfBrush({ r: 0, g: 0, b: 139 }));
-            g.drawPolygon(polygonPoints, pen, greenBrush);
+            g.drawString('Polygon', headerFont, { x: 50, y: 0, width: 100, height: 100 }, darkBlueBrush);
+            g.drawPolygon(polygonPoints, brownPen, greenBrush);
             // ---------- Pie shapes ----------
-            // Draw several pie slices inside a rectangle to illustrate pie drawing.
-            var rect = { x: 20, y: 280, width: 200, height: 200 };
-            g.drawString('Pie shape', headerFont, { x: 50, y: 250, width: 100, height: 100 }, new ej2_pdf_1.PdfBrush({ r: 0, g: 0, b: 139 }));
-            var brownBrush = new ej2_pdf_1.PdfBrush({ r: 165, g: 42, b: 42 });
-            var green = new ej2_pdf_1.PdfBrush({ r: 0, g: 128, b: 0 });
-            g.drawPie(rect, 180, 60, pen, green);
-            g.drawPie(rect, 300, 60, pen, green);
-            g.drawPie(rect, 60, 60, pen, green);
+            // Draw three pie slices forming a circle.
+            var pieBounds = { x: 20, y: 280, width: 200, height: 200 };
+            g.drawString('Pie shape', headerFont, { x: 50, y: 250, width: 100, height: 100 }, darkBlueBrush);
+            g.drawPie(pieBounds, 180, 60, brownPen, greenBrush);
+            g.drawPie(pieBounds, 360 - 60, 60, brownPen, greenBrush);
+            g.drawPie(pieBounds, 60, 60, brownPen, greenBrush);
             // ---------- Arc examples ----------
-            // Draw quarter-circle arcs with different offsets/colors to illustrate arcs API.
-            g.drawString('Arcs', headerFont, { x: 330, y: 0, width: 100, height: 100 }, new ej2_pdf_1.PdfBrush({ r: 0, g: 0, b: 139 }));
-            rect = { x: 310, y: 40, width: 200, height: 200 };
-            g.drawArc(rect, 0, 90, new ej2_pdf_1.PdfPen({ r: 165, g: 42, b: 42 }, 11));
-            g.drawArc({ x: rect.x - 10, y: rect.y, width: rect.width, height: rect.height }, 90, 90, new ej2_pdf_1.PdfPen({ r: 0, g: 100, b: 0 }, 11));
-            g.drawArc({ x: rect.x - 10, y: rect.y - 10, width: rect.width, height: rect.height }, 180, 90, new ej2_pdf_1.PdfPen({ r: 165, g: 42, b: 42 }, 11));
-            g.drawArc({ x: rect.x, y: rect.y - 10, width: rect.width, height: rect.height }, 270, 90, new ej2_pdf_1.PdfPen({ r: 0, g: 100, b: 0 }, 11));
+            // Draw four arcs forming a circle with alternating colors.
+            g.drawString('Arcs', headerFont, { x: 330, y: 0, width: 100, height: 100 }, darkBlueBrush);
+            var arcBounds = { x: 310, y: 40, width: 200, height: 200 };
+            g.drawArc(arcBounds, 0, 90, new ej2_pdf_1.PdfPen({ r: 165, g: 42, b: 42 }, 11));
+            g.drawArc({ x: arcBounds.x - 10, y: arcBounds.y, width: arcBounds.width, height: arcBounds.height }, 90, 90, new ej2_pdf_1.PdfPen({ r: 0, g: 100, b: 0 }, 11));
+            g.drawArc({ x: arcBounds.x - 10, y: arcBounds.y - 10, width: arcBounds.width, height: arcBounds.height }, 180, 90, new ej2_pdf_1.PdfPen({ r: 165, g: 42, b: 42 }, 11));
+            g.drawArc({ x: arcBounds.x, y: arcBounds.y - 10, width: arcBounds.width, height: arcBounds.height }, 270, 90, new ej2_pdf_1.PdfPen({ r: 0, g: 100, b: 0 }, 11));
             // ---------- Simple rectangle ----------
-            // Draw a filled rectangle with a colored border as an example.
-            rect = { x: 310, y: 280, width: 200, height: 100 };
-            g.drawString('Simple Rectangle', headerFont, { x: 310, y: 255, width: 150, height: 100 }, new ej2_pdf_1.PdfBrush({ r: 0, g: 0, b: 139 }));
-            g.drawRectangle(rect, new ej2_pdf_1.PdfPen({ r: 165, g: 42, b: 42 }, 11), green);
+            // Draw a simple rectangle with brown stroke and green fill.
+            var rectBounds = { x: 310, y: 280, width: 200, height: 100 };
+            g.drawString('Simple Rectangle', headerFont, { x: 310, y: 255, width: 150, height: 100 }, darkBlueBrush);
+            g.drawRectangle(rectBounds, new ej2_pdf_1.PdfPen({ r: 165, g: 42, b: 42 }, 11), greenBrush);
             // ---------- Shapes that span pages ----------
-            // Draw tall ellipses that extend beyond current page to demonstrate pagination handling.
-            g.drawString('Shape with pagination', headerFont, { x: 300, y: 390, width: 200, height: 100 }, new ej2_pdf_1.PdfBrush({ r: 0, g: 0, b: 139 }));
-            g.drawEllipse({ x: 300, y: 450, width: 160, height: 1100 }, brownBrush);
-            g.drawEllipse({ x: 320, y: 480, width: 160, height: 1100 }, green);
-            var page2 = doc.addPage();
-            var g2 = page2.graphics;
-            // Continue the large ellipses on the second page with negative Y offsets.
-            g2.drawEllipse({ x: 300, y: -480, width: 160, height: 1100 }, brownBrush);
-            g2.drawEllipse({ x: 320, y: -450, width: 160, height: 1100 }, green);
+            // Draw ellipses that paginate across exactly two pages.
+            g.drawString('Shape with pagination', headerFont, { x: 310, y: 395, width: 200, height: 30 }, darkBlueBrush);
+            var layoutFormat = new ej2_pdf_1.PdfLayoutFormat();
+            layoutFormat.layout = ej2_pdf_1.PdfLayoutType.paginate;
+            layoutFormat.break = ej2_pdf_1.PdfLayoutBreakType.fitPage;
+            var brownEllipse = {
+                shape: { type: ej2_pdf_1.PdfShapeType.Ellipse, bounds: { x: 300, y: 430, width: 160, height: 1060 } },
+                brush: brownBrush,
+                layoutFormat: { layoutType: layoutFormat.layout, breakType: layoutFormat.break }
+            };
+            var greenEllipse = {
+                shape: { type: ej2_pdf_1.PdfShapeType.Ellipse, bounds: { x: 320, y: 460, width: 160, height: 1060 } },
+                brush: greenBrush,
+                layoutFormat: { layoutType: layoutFormat.layout, breakType: layoutFormat.break }
+            };
+            page.drawShapeElement(brownEllipse);
+            page.drawShapeElement(greenEllipse);
             // ---------- Transparency examples ----------
-            // Demonstrate layered semi-transparent rectangles and different alpha values.
-            g2.drawString('Transparent Rectangles', headerFont, { x: 50, y: 80, width: 200, height: 100 }, new ej2_pdf_1.PdfBrush({ r: 0, g: 0, b: 139 }));
+            // Draw overlapping transparent rectangles on the last page.
+            var page2 = doc.getPage(doc.pageCount - 1);
+            var g2 = page2.graphics;
+            g2.drawString('Transparent Rectangles', headerFont, { x: 50, y: 80, width: 200, height: 100 }, darkBlueBrush);
             var r = { x: 10, y: 150, width: 100, height: 100 };
             var p = new ej2_pdf_1.PdfPen({ r: 0, g: 0, b: 0 }, 1);
-            var b = new ej2_pdf_1.PdfBrush({ r: 0, g: 100, b: 0 });
-            g2.drawRectangle(r, p, b);
+            g2.drawRectangle(r, p, new ej2_pdf_1.PdfBrush({ r: 0, g: 100, b: 0 }));
             r = { x: r.x + 20, y: r.y + 20, width: r.width, height: r.height };
             g2.setTransparency(0.7);
             g2.drawRectangle(r, new ej2_pdf_1.PdfPen({ r: 165, g: 42, b: 42 }, 1), new ej2_pdf_1.PdfBrush({ r: 165, g: 42, b: 42 }));
@@ -97,16 +104,13 @@ var Shapes = /** @class */ (function (_super) {
             g2.drawRectangle(r, new ej2_pdf_1.PdfPen({ r: 0, g: 0, b: 255 }, 1), new ej2_pdf_1.PdfBrush({ r: 128, g: 128, b: 128 }));
             r = { x: r.x + 20, y: r.y + 20, width: r.width, height: r.height };
             g2.setTransparency(0.1);
-            g2.drawRectangle(r, new ej2_pdf_1.PdfPen({ r: 0, g: 0, b: 0 }, 1), new ej2_pdf_1.PdfBrush({ r: 0, g: 128, b: 0 }));
+            g2.drawRectangle(r, p, new ej2_pdf_1.PdfBrush({ r: 0, g: 128, b: 0 }));
             // Save resulting document and free resources.
             doc.save('Shapes.pdf');
             doc.destroy();
         };
         return _this;
     }
-    // Lifecycle: placeholder for future initialization (no-op currently).
-    Shapes.prototype.componentDidMount = function () {
-    };
     // Utility: create the vertex list for a regular polygon centered at (cx,cy) with radius r.
     Shapes.prototype.makeRegularPolygon = function (cx, cy, r, pointNum) {
         var pts = [];
@@ -128,7 +132,7 @@ var Shapes = /** @class */ (function (_super) {
                     React.createElement("div", { id: "button-control" },
                         React.createElement("div", { className: "row" },
                             React.createElement(ej2_react_buttons_1.ButtonComponent, { id: "shapebtn", cssClass: "e-btn", content: "Generate PDF", style: { width: '150px', textTransform: 'capitalize' }, onClick: this.generatePdf }))))),
-            React.createElement("div", { id: "action-description" },
+            React.createElement("div", { id: "action-description", style: { marginBottom: '10px' } },
                 "This sample demonstrates drawing of ",
                 React.createElement("a", { href: "https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/shapes" }, "shapes"),
                 " such as Ellipse, Arcs, Polygon, Pie, and Rectangle in the PDF document."),

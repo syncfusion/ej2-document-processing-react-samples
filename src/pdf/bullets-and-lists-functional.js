@@ -18,7 +18,7 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     function verb(n) { return function (v) { return step([n, v]); }; }
     function step(op) {
         if (f) throw new TypeError("Generator is already executing.");
-        while (_) try {
+        while (g && (g = 0, op[0] && (_ = 0)), _) try {
             if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
             if (y = 0, t) op = [op[0] & 2, t.value];
             switch (op[0]) {
@@ -299,7 +299,7 @@ var BulletsAndListsFunctional = function () {
                                     React.createElement("td", { align: "left" },
                                         React.createElement("br", null),
                                         React.createElement(ej2_react_buttons_1.ButtonComponent, { id: "successbtn", cssClass: "e-btn", content: "Generate PDF", style: { width: '150px', textTransform: 'capitalize' }, onClick: createPDF }))))))))),
-        React.createElement("div", { id: "action-description" },
+        React.createElement("div", { id: "action-description", style: { marginBottom: '10px' } },
             React.createElement("p", null,
                 "This sample demonstrates how to list the content in",
                 ' ',

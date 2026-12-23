@@ -31,107 +31,110 @@ const loadPdfDocument = async (pdfPath) => {
     }
 };
 export class DigitalSignatureValidation extends React.Component {
-    resultTextAreaRef = React.createRef();
-    errorDivRef = React.createRef();
-    validateBtnRef = React.createRef();
-    formatDate = (d) => {
-        if (!d || !(d instanceof Date) || isNaN(d.getTime())) {
-            return 'undefined';
-        }
-        const month = d.getUTCMonth() + 1;
-        const day = d.getUTCDate();
-        const year = d.getUTCFullYear();
-        let hours = d.getUTCHours();
-        const minutes = d.getUTCMinutes() < 10 ? '0' + d.getUTCMinutes() : d.getUTCMinutes().toString();
-        const seconds = d.getUTCSeconds() < 10 ? '0' + d.getUTCSeconds() : d.getUTCSeconds().toString();
-        const ampm = hours >= 12 ? 'PM' : 'AM';
-        hours = hours % 12 || 12;
-        return `${month}/${day}/${year} ${hours}:${minutes}:${seconds} ${ampm}`;
-    };
-    validateSignature = async () => {
-        const resultTextArea = this.resultTextAreaRef.current;
-        const errorDiv = this.errorDivRef.current;
-        const validateBtn = this.validateBtnRef.current?.element;
-        // Clear previous results
-        resultTextArea.value = '';
-        errorDiv.textContent = '';
-        validateBtn.disabled = true;
-        try {
-            // Load the signed PDF document
-            const loaded = await loadPdfDocument('https://document.syncfusion.com/content/pdf-resources/digital-signature.pdf');
-            // Retrieve the first signature field
-            const signature = loaded.form.fieldAt(0);
-            // Load trusted certificates (Root, Intermediate0, Intermediate1)
-            const rootBytes = await loadCertificateData('https://document.syncfusion.com/content/pdf-resources/Root.cer');
-            const int0Bytes = await loadCertificateData('https://document.syncfusion.com/content/pdf-resources/Intermediate0.cer');
-            const int1Bytes = await loadCertificateData('https://document.syncfusion.com/content/pdf-resources/Intermediate1.cer');
-            // Validate the signature using the trusted certificate collection
-            const result = signature.validateSignature({
-                trustedCertificates: [rootBytes, int0Bytes, int1Bytes],
-                revocationValidationType: RevocationType.ocspAndCrl
-            });
-            // Enum-to-string maps (matching .NET output labels)
-            const statusNames = { 0: 'Invalid', 1: 'Valid', 2: 'Unknown' };
-            const digestNames = { 0: 'SHA1', 1: 'SHA256', 2: 'SHA384', 3: 'SHA512', 4: 'RIPEMD160' };
-            const revocNames = { 0: 'None', 1: 'Good', 2: 'Unknown', 3: 'Revoked' };
-            // Build output matching .NET StringBuilder pattern
-            let output = '';
-            output += `Signature is ${statusNames[result.signatureStatus] ?? result.signatureStatus}\n`;
-            output += '----------Validation Summary----------\n';
-            if (result.isDocumentModified) {
-                output += 'The document has been altered or corrupted since the signature was applied.\n';
+    constructor() {
+        super(...arguments);
+        this.resultTextAreaRef = React.createRef();
+        this.errorDivRef = React.createRef();
+        this.validateBtnRef = React.createRef();
+        this.formatDate = (d) => {
+            if (!d || !(d instanceof Date) || isNaN(d.getTime())) {
+                return 'undefined';
             }
-            else {
-                output += 'The document has not been modified since the signature was applied.\n';
-            }
-            // Signature certificate details — use the leaf signer cert from signerCertificates
-            const leafCert = result.signerCertificates && result.signerCertificates.length > 0
-                ? result.signerCertificates[0].certificate : null;
-            if (leafCert) {
-                output += `Digitally signed by ${leafCert.issuerSimpleName}\n`;
-                output += `Valid From : ${this.formatDate(leafCert.validFrom)}\n`;
-                output += `Valid To : ${this.formatDate(leafCert.validTo)}\n`;
-            }
-            output += `Signature Algorithm : ${result.signatureAlgorithm}\n`;
-            output += `Hash Algorithm : ${digestNames[result.digestAlgorithm] ?? result.digestAlgorithm}\n`;
-            // Revocation details
-            const ocspStatus = result.revocationResult ? result.revocationResult.ocspRevocationStatus : 0;
-            output += `OCSP revocation status : ${revocNames[ocspStatus] ?? ocspStatus}\n`;
-            output += '\n--------Revocation Information---------\n\n';
-            // Iterate signerCertificates for OCSP/CRL details
-            if (result.signerCertificates) {
-                for (const signerCertificate of result.signerCertificates) {
-                    if (signerCertificate.ocspCertificate) {
-                        output += '------------OCSP Certificate-------------\n\n';
-                        for (const item of signerCertificate.ocspCertificate.certificates) {
-                            output += `The OCSP Response was signed by ${item.subject}\n`;
+            const month = d.getUTCMonth() + 1;
+            const day = d.getUTCDate();
+            const year = d.getUTCFullYear();
+            let hours = d.getUTCHours();
+            const minutes = d.getUTCMinutes() < 10 ? '0' + d.getUTCMinutes() : d.getUTCMinutes().toString();
+            const seconds = d.getUTCSeconds() < 10 ? '0' + d.getUTCSeconds() : d.getUTCSeconds().toString();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12 || 12;
+            return `${month}/${day}/${year} ${hours}:${minutes}:${seconds} ${ampm}`;
+        };
+        this.validateSignature = async () => {
+            const resultTextArea = this.resultTextAreaRef.current;
+            const errorDiv = this.errorDivRef.current;
+            const validateBtn = this.validateBtnRef.current?.element;
+            // Clear previous results
+            resultTextArea.value = '';
+            errorDiv.textContent = '';
+            validateBtn.disabled = true;
+            try {
+                // Load the signed PDF document
+                const loaded = await loadPdfDocument('https://document.syncfusion.com/content/pdf-resources/digital-signature.pdf');
+                // Retrieve the first signature field
+                const signature = loaded.form.fieldAt(0);
+                // Load trusted certificates (Root, Intermediate0, Intermediate1)
+                const rootBytes = await loadCertificateData('https://document.syncfusion.com/content/pdf-resources/Root.cer');
+                const int0Bytes = await loadCertificateData('https://document.syncfusion.com/content/pdf-resources/Intermediate0.cer');
+                const int1Bytes = await loadCertificateData('https://document.syncfusion.com/content/pdf-resources/Intermediate1.cer');
+                // Validate the signature using the trusted certificate collection
+                const result = signature.validateSignature({
+                    trustedCertificates: [rootBytes, int0Bytes, int1Bytes],
+                    revocationValidationType: RevocationType.ocspAndCrl
+                });
+                // Enum-to-string maps (matching .NET output labels)
+                const statusNames = { 0: 'Invalid', 1: 'Valid', 2: 'Unknown' };
+                const digestNames = { 0: 'SHA1', 1: 'SHA256', 2: 'SHA384', 3: 'SHA512', 4: 'RIPEMD160' };
+                const revocNames = { 0: 'None', 1: 'Good', 2: 'Unknown', 3: 'Revoked' };
+                // Build output matching .NET StringBuilder pattern
+                let output = '';
+                output += `Signature is ${statusNames[result.signatureStatus] ?? result.signatureStatus}\n`;
+                output += '----------Validation Summary----------\n';
+                if (result.isDocumentModified) {
+                    output += 'The document has been altered or corrupted since the signature was applied.\n';
+                }
+                else {
+                    output += 'The document has not been modified since the signature was applied.\n';
+                }
+                // Signature certificate details — use the leaf signer cert from signerCertificates
+                const leafCert = result.signerCertificates && result.signerCertificates.length > 0
+                    ? result.signerCertificates[0].certificate : null;
+                if (leafCert) {
+                    output += `Digitally signed by ${leafCert.issuerSimpleName}\n`;
+                    output += `Valid From : ${this.formatDate(leafCert.validFrom)}\n`;
+                    output += `Valid To : ${this.formatDate(leafCert.validTo)}\n`;
+                }
+                output += `Signature Algorithm : ${result.signatureAlgorithm}\n`;
+                output += `Hash Algorithm : ${digestNames[result.digestAlgorithm] ?? result.digestAlgorithm}\n`;
+                // Revocation details
+                const ocspStatus = result.revocationResult ? result.revocationResult.ocspRevocationStatus : 0;
+                output += `OCSP revocation status : ${revocNames[ocspStatus] ?? ocspStatus}\n`;
+                output += '\n--------Revocation Information---------\n\n';
+                // Iterate signerCertificates for OCSP/CRL details
+                if (result.signerCertificates) {
+                    for (const signerCertificate of result.signerCertificates) {
+                        if (signerCertificate.ocspCertificate) {
+                            output += '------------OCSP Certificate-------------\n\n';
+                            for (const item of signerCertificate.ocspCertificate.certificates) {
+                                output += `The OCSP Response was signed by ${item.subject}\n`;
+                            }
+                            output += `Is Embedded: ${signerCertificate.ocspCertificate.isEmbedded}\n`;
+                            output += `ValidFrom: ${this.formatDate(signerCertificate.ocspCertificate.validFrom)}\n`;
+                            output += `ValidTo: ${this.formatDate(signerCertificate.ocspCertificate.validTo)}\n\n`;
+                            continue;
                         }
-                        output += `Is Embedded: ${signerCertificate.ocspCertificate.isEmbedded}\n`;
-                        output += `ValidFrom: ${this.formatDate(signerCertificate.ocspCertificate.validFrom)}\n`;
-                        output += `ValidTo: ${this.formatDate(signerCertificate.ocspCertificate.validTo)}\n\n`;
-                        continue;
-                    }
-                    if (signerCertificate.crlCertificate) {
-                        output += '------------CRL Certificate--------------\n\n';
-                        for (const item of signerCertificate.crlCertificate.certificates) {
-                            output += `The CRL was signed by ${item.subject}\n`;
+                        if (signerCertificate.crlCertificate) {
+                            output += '------------CRL Certificate--------------\n\n';
+                            for (const item of signerCertificate.crlCertificate.certificates) {
+                                output += `The CRL was signed by ${item.subject}\n`;
+                            }
+                            output += `Is Embedded: ${signerCertificate.crlCertificate.isEmbedded}\n`;
+                            output += `ValidFrom: ${this.formatDate(signerCertificate.crlCertificate.validFrom)}\n`;
+                            output += `ValidTo: ${this.formatDate(signerCertificate.crlCertificate.validTo)}\n`;
+                            break;
                         }
-                        output += `Is Embedded: ${signerCertificate.crlCertificate.isEmbedded}\n`;
-                        output += `ValidFrom: ${this.formatDate(signerCertificate.crlCertificate.validFrom)}\n`;
-                        output += `ValidTo: ${this.formatDate(signerCertificate.crlCertificate.validTo)}\n`;
-                        break;
                     }
                 }
+                // Display results in textarea
+                resultTextArea.value = output;
+                validateBtn.disabled = false;
             }
-            // Display results in textarea
-            resultTextArea.value = output;
-            validateBtn.disabled = false;
-        }
-        catch (error) {
-            errorDiv.textContent = error instanceof Error ? error.message : 'Unknown error';
-            validateBtn.disabled = false;
-        }
-    };
+            catch (error) {
+                errorDiv.textContent = error instanceof Error ? error.message : 'Unknown error';
+                validateBtn.disabled = false;
+            }
+        };
+    }
     render() {
         return (<div>
                 <style>
@@ -193,7 +196,7 @@ export class DigitalSignatureValidation extends React.Component {
                     <br />
                     <textarea ref={this.resultTextAreaRef} readOnly={true} className="e-input" id="resultTextArea"/>
                 </div>
-                <div id="action-description">
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     <p>This sample demonstrates how to validate the digital signatures in existing PDF document.</p>
                 </div>
                 <div id="description">

@@ -68,9 +68,12 @@ export async function createPresentationWithImage() {
     await presentation.save('Image.pptx');
 }
 export default class Image extends SampleBase {
-    generate = () => {
-        void createPresentationWithImage();
-    };
+    constructor() {
+        super(...arguments);
+        this.generate = () => {
+            void createPresentationWithImage();
+        };
+    }
     render() {
         return (<div>
                 <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>
@@ -81,7 +84,7 @@ export default class Image extends SampleBase {
                                     <tbody>
                                         <tr>
                                             <td>
-                                                Click the button to view a PowerPoint presentation generated with images. Please note that Microsoft PowerPoint viewer or its equivalent is required to view the resultant document.
+                                                Click the button to view a PowerPoint presentation generated using JavaScript PowerPoint library. Please note that Microsoft PowerPoint viewer or its equivalent is required to view the resultant document.
                                             </td>
                                         </tr>
                                     </tbody>

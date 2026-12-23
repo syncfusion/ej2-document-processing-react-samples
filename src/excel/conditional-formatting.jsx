@@ -112,9 +112,12 @@ export async function generateConditionalFormatting() {
     downloadWorkbook(workbook, 'ConditionalFormatting.xlsx');
 }
 export default class ConditionalFormatting extends SampleBase {
-    generate = () => {
-        void generateConditionalFormatting();
-    };
+    constructor() {
+        super(...arguments);
+        this.generate = () => {
+            void generateConditionalFormatting();
+        };
+    }
     render() {
         return (<div>
                 <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

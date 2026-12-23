@@ -230,9 +230,12 @@ function addMatrixRowValues(document, row, text) {
     }
 }
 export default class CreateEquation extends SampleBase {
-    generate = () => {
-        generate();
-    };
+    constructor() {
+        super(...arguments);
+        this.generate = () => {
+            generate();
+        };
+    }
     render() {
         return (<div>
             <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

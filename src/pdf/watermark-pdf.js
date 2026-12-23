@@ -29,7 +29,7 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     function verb(n) { return function (v) { return step([n, v]); }; }
     function step(op) {
         if (f) throw new TypeError("Generator is already executing.");
-        while (_) try {
+        while (g && (g = 0, op[0] && (_ = 0)), _) try {
             if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
             if (y = 0, t) op = [op[0] & 2, t.value];
             switch (op[0]) {
@@ -70,16 +70,16 @@ var WatermarkPdf = /** @class */ (function (_super) {
     }
     // componentDidMount: initialize EJ2 controls and wire DOM events.
     WatermarkPdf.prototype.componentDidMount = function () {
-        var _a, _b, _c;
+        var _a, _b;
         try {
             new ej2_react_inputs_1.TextBox({ placeholder: defaultStampText, width: '420px', showClearButton: true }, '#stampText');
         }
-        catch ( /* ignore if already initialized */_d) { /* ignore if already initialized */ }
+        catch ( /* ignore if already initialized */_c) { /* ignore if already initialized */ }
         var transparencyEl = document.getElementById('transparency');
         var transparencyOpts = transparencyEl ? Array.from(transparencyEl.options).map(function (o) { return o.value; }) : [];
         if (!((_b = (_a = document.getElementById('transparency')) === null || _a === void 0 ? void 0 : _a.ej2_instances) === null || _b === void 0 ? void 0 : _b.length)) {
             if (transparencyOpts.length) {
-                new ej2_react_dropdowns_1.DropDownList({ value: ((_c = transparencyEl) === null || _c === void 0 ? void 0 : _c.value) || '25', width: '120px' }, '#transparency');
+                new ej2_react_dropdowns_1.DropDownList({ value: (transparencyEl === null || transparencyEl === void 0 ? void 0 : transparencyEl.value) || '25', width: '120px' }, '#transparency');
             }
             else {
                 new ej2_react_dropdowns_1.DropDownList({
@@ -346,7 +346,7 @@ var WatermarkPdf = /** @class */ (function (_super) {
                             React.createElement("a", { target: "_blank", href: "https://ej2.syncfusion.com/javascript/documentation/api/pdf/overview" }, "JavaScript PDF Library API Reference")),
                         React.createElement("li", null,
                             React.createElement("a", { target: "_blank", href: "https://www.syncfusion.com/document-sdk/javascript-pdf-library" }, "JavaScript PDF Library Overview")))),
-                React.createElement("div", { id: "action-description" },
+                React.createElement("div", { id: "action-description", style: { marginBottom: '10px' } },
                     React.createElement("p", null,
                         "This sample demonstrates how to stamp an existing PDF document using text. The ",
                         React.createElement("a", { href: "https://www.syncfusion.com/document-sdk/javascript-pdf-library", target: "_blank", rel: "noopener", style: { textDecoration: "none" } }, "JavaScript PDF Library"),

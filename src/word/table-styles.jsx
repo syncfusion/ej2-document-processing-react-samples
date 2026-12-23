@@ -61,10 +61,13 @@ function generateTableStyles(builtIn) {
     doc.save('TableStyles.docx');
 }
 export default class TableStyles extends SampleBase {
-    state = { builtIn: true };
-    generate = () => {
-        generateTableStyles(this.state.builtIn);
-    };
+    constructor() {
+        super(...arguments);
+        this.state = { builtIn: true };
+        this.generate = () => {
+            generateTableStyles(this.state.builtIn);
+        };
+    }
     render() {
         return (<div>
                 <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

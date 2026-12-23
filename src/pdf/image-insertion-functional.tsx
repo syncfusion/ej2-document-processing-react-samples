@@ -129,7 +129,7 @@ const ImageInsertionFunctional: React.FC<ImageInsertionFunctionalProps> = ({
                 </div>
             </div>
 
-            <div id="action-description" style={{ marginTop: '10px' }}>
+            <div id="action-description" style={{ marginBottom: '10px' }}>
                 <p>This sample demonstrates insertion of JPEG and PNG images in the PDF document.</p>
             </div>
             <div id="description">

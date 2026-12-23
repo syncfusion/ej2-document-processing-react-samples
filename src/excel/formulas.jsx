@@ -65,21 +65,24 @@ export async function generateFormulas() {
     downloadBytes(await workbook.save(), 'Formulas.xlsx');
 }
 export class Formulas extends SampleBase {
-    state = { computedValue: '', formulaString: '', status: '', writing: false };
-    read = () => {
-        const result = readFormula();
-        this.setState({ computedValue: result.computedValue, formulaString: result.formulaString });
-    };
-    write = () => {
-        this.setState({ writing: true });
-        generateFormulas().then(() => {
-            this.setState({ status: 'Formulas.xlsx was generated and downloaded.' });
-        }).catch((error) => {
-            this.setState({ status: error instanceof Error ? error.message : 'Unable to generate the workbook.' });
-        }).then(() => {
-            this.setState({ writing: false });
-        });
-    };
+    constructor() {
+        super(...arguments);
+        this.state = { computedValue: '', formulaString: '', status: '', writing: false };
+        this.read = () => {
+            const result = readFormula();
+            this.setState({ computedValue: result.computedValue, formulaString: result.formulaString });
+        };
+        this.write = () => {
+            this.setState({ writing: true });
+            generateFormulas().then(() => {
+                this.setState({ status: 'Formulas.xlsx was generated and downloaded.' });
+            }).catch((error) => {
+                this.setState({ status: error instanceof Error ? error.message : 'Unable to generate the workbook.' });
+            }).then(() => {
+                this.setState({ writing: false });
+            });
+        };
+    }
     render() {
         return (<div>
                 <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

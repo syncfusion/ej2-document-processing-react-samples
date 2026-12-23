@@ -113,7 +113,7 @@ export class BookmarksClass extends SampleBase<{}, {}> {
                         </div>
                     </div>
                 </div>
-                <div id="action-description">
+                <div id="action-description" style={{ marginBottom: '10px' }}>
                     <p>
                         This sample demonstrates how to add bookmark with the different style in the document. It is also possible to
                         insert, remove, change text appearance, change destination and more from the PDF document.

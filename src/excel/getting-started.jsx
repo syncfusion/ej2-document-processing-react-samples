@@ -73,9 +73,12 @@ export async function generateGettingStarted() {
     downloadWorkbook(workbook, 'GettingStarted.xlsx');
 }
 export default class GettingStarted extends SampleBase {
-    generate = () => {
-        void generateGettingStarted();
-    };
+    constructor() {
+        super(...arguments);
+        this.generate = () => {
+            void generateGettingStarted();
+        };
+    }
     render() {
         return (<div>
                 <div className="control-section" style={{ height: 'calc(100vh - 230px)' }}>

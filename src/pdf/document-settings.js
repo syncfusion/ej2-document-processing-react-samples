@@ -99,7 +99,7 @@ var DocumentSettingsClass = /** @class */ (function (_super) {
                                         React.createElement("td", { align: "left" },
                                             React.createElement("br", null),
                                             React.createElement(ej2_react_buttons_1.ButtonComponent, { cssClass: "e-btn", content: "Generate PDF", style: { width: '150px', textTransform: 'capitalize' }, onClick: this.generatePdf }))))))))),
-            React.createElement("div", { id: "action-description" },
+            React.createElement("div", { id: "action-description", style: { marginBottom: '10px' } },
                 React.createElement("p", null, "This sample demonstrates adding PDF document properties such as title, author, keyword, subject, and producer etc.")),
             React.createElement("div", { id: "description" },
                 React.createElement("p", null, "This sample demonstrates the comprehensive document settings and properties of the Syncfusion JavaScript PDF Library. It showcases how to configure document metadata including title, author, subject, keywords, creator, and producer information."),

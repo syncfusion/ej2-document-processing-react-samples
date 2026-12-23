@@ -4,13 +4,8 @@
  */
 import * as React from 'react';
 import { ButtonComponent } from '@syncfusion/ej2-react-buttons';
-import { PdfBitmap, PdfBrush, PdfDocument, PdfFontFamily, PdfFontStyle, PdfPageTemplateElement, PdfPen, PdfStandardFont, PdfStringFormat, PdfTextAlignment, PdfVerticalAlignment } from '@syncfusion/ej2-pdf';
+import { PdfBitmap, PdfBrush, PdfDocument, PdfFontFamily, PdfFontStyle, PdfMargins, PdfPageSettings, PdfPageTemplateElement, PdfPen, PdfStandardFont, PdfStringFormat, PdfTextAlignment, PdfVerticalAlignment } from '@syncfusion/ej2-pdf';
 import { updateSampleSection } from '../common/sample-base';
-// Retrieves the actual client bounds of a PDF page
-function getClientBounds(page) {
-    const bounds = page._getActualBounds(page._pageSettings);
-    return { x: bounds[0], y: bounds[1], width: bounds[2], height: bounds[3] };
-}
 // Fetches text content from a remote file
 async function fetchTextContent(filePath) {
     const response = await fetch(filePath, { cache: 'no-cache' });
@@ -70,10 +65,11 @@ const HeaderAndFooterFunctional = () => {
                 producer: 'PDF Document Generator',
                 language: 'en-us'
             });
-            // Initialize page properties
-            const firstPage = document.addPage();
-            const pageBounds = getClientBounds(firstPage);
-            const pageWidth = pageBounds.width;
+            // Initialize page properties using public APIs
+            const pageSettings = new PdfPageSettings();
+            pageSettings.margins = new PdfMargins(40);
+            pageSettings.size = { width: 595, height: 842 };
+            const pageWidth = pageSettings.size.width - (pageSettings.margins.left + pageSettings.margins.right);
             const headerHeight = 72;
             const footerHeight = 42;
             // Define color brushes
@@ -106,10 +102,10 @@ const HeaderAndFooterFunctional = () => {
             header.graphics.drawString('Strategies for Planning, Coordination, and Continuous Improvement', headerSubtitleFont, { x: 28, y: 39, width: pageWidth - 165, height: 15 }, subtitleBrush, headerFormat);
             header.graphics.drawLine(whitePen, { x: 28, y: headerHeight - 8 }, { x: pageWidth - 135, y: headerHeight - 8 });
             document.template.top = { template: header };
-            // Create pages for each section
-            const pages = [firstPage];
-            for (let index = 1; index < pageSections.length; index++) {
-                pages.push(document.addPage());
+            // Create all pages, including the first page, using public page settings
+            const pages = [];
+            for (let index = 0; index < pageSections.length; index++) {
+                pages.push(document.addPage(pageSettings));
             }
             // Define fonts for different content types
             const footerFont = new PdfStandardFont(PdfFontFamily.helvetica, 8);
@@ -279,7 +275,7 @@ const HeaderAndFooterFunctional = () => {
                 </div>
             </div>
 
-            <div id="action-description">
+            <div id="action-description" style={{ marginBottom: '10px' }}>
                 <p>
                     This sample demonstrates adding headers and footers with images, text, and shapes in all pages of the document.
                 </p>

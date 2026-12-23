@@ -14,7 +14,7 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     function verb(n) { return function (v) { return step([n, v]); }; }
     function step(op) {
         if (f) throw new TypeError("Generator is already executing.");
-        while (_) try {
+        while (g && (g = 0, op[0] && (_ = 0)), _) try {
             if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
             if (y = 0, t) op = [op[0] & 2, t.value];
             switch (op[0]) {
@@ -291,7 +291,7 @@ var DigitalSignatureFunctional = function () {
                         React.createElement("label", { className: "form-label", htmlFor: "location" }, "Location"),
                         React.createElement(ej2_react_inputs_1.TextBoxComponent, { id: "location", cssClass: "e-filled", placeholder: "Location", width: "300px", showClearButton: true })),
                     React.createElement(ej2_react_buttons_1.ButtonComponent, { cssClass: "e-btn", content: "Sign PDF", style: { width: '150px', textTransform: 'capitalize' }, onClick: signExistingPdf })))),
-        React.createElement("div", { id: "action-description" },
+        React.createElement("div", { id: "action-description", style: { marginBottom: '10px' } },
             React.createElement("p", null, "This sample demonstrates how to digitally sign the PDF document with the PFX certificate file. It is possible to digitally sign with X509 certificates such as .pfx files with private keys.")),
         React.createElement("div", { id: "description" },
             React.createElement("p", null, "This sample demonstrates the digital signature validation features of the Syncfusion JavaScript PDF Library. It showcases how to validate existing digital signatures in PDF documents, verify signature authenticity, check certificate validity, and retrieve detailed signature information. The sample demonstrates certificate chain validation, timestamp verification, and signature integrity checking to ensure document security and compliance."),
