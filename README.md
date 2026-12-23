@@ -30,4 +30,10 @@ Navigate to:
 http://localhost:3000
 ```
 
+To open the default PDF Viewer sample directly:
+
+```text
+http://localhost:3000/#/tailwind3/pdfviewer/default
+```
+
 You can now explore and test the samples locally.

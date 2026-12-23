@@ -44,7 +44,10 @@ var matchedCurrency = {
 (0, ej2_base_1.loadCldr)(numberingSystems, chinaCultureData, enCultureData, swissCultureDate, currencyData, deCultureData, arCultureData);
 ej2_base_1.L10n.load(locale_string_1.Locale);
 (0, ej2_base_1.setCulture)('en');
-(0, ej2_base_1.registerLicense)('{SyncfusionJSLicensekey}');
+var licenseKey = '{SyncfusionJSLicensekey}';
+if (licenseKey && licenseKey !== '{SyncfusionJSLicensekey}') {
+    (0, ej2_base_1.registerLicense)(licenseKey);
+}
 /**
  * Mobile View.
  */
